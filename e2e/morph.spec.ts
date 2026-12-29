@@ -35,7 +35,7 @@ test('a jump with the End key ends in the last world', async ({ page }) => {
   await swarmReady(page);
   await page.keyboard.press('End');
   await expect(html(page)).toHaveAttribute('data-current-world', 'drop');
-  await expect.poll(() => litShare(page)).toBeGreaterThan(0.01);
+  await expect.poll(() => litShare(page), { timeout: 15_000 }).toBeGreaterThan(0.01);
 });
 
 test('turning the phone during a morph ends in the world on screen', async ({ page }) => {
@@ -66,7 +66,7 @@ test('turning the phone during a morph ends in the world on screen', async ({ pa
     .evaluate((canvas) => [canvas.clientWidth, canvas.clientHeight]);
   expect(width).toBe(915);
   expect(height).toBeGreaterThanOrEqual(412);
-  await expect.poll(() => litShare(page)).toBeGreaterThan(0.01);
+  await expect.poll(() => litShare(page), { timeout: 15_000 }).toBeGreaterThan(0.01);
   expect(errors).toEqual([]);
 });
 

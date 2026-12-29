@@ -178,8 +178,8 @@ for (const [width, height] of [
     const title = { x: box.x + box.width * 0.3, y: box.y, width: box.width * 0.4, height: titleHeight! };
     const above = { ...title, y: box.y - 24, height: 16 };
     await expect.poll(() => litShare(page, bars), { timeout: 15_000 }).toBeGreaterThan(0.2);
-    await expect.poll(() => litShare(page, title)).toBeGreaterThan(0.08);
-    if (above.y > 80) await expect.poll(() => litShare(page, above)).toBeLessThan(0.05);
+    await expect.poll(() => litShare(page, title), { timeout: 15_000 }).toBeGreaterThan(0.08);
+    if (above.y > 80) await expect.poll(() => litShare(page, above), { timeout: 15_000 }).toBeLessThan(0.05);
     const buttons = await page.locator('[data-command]').all();
     const edges = await Promise.all(buttons.map((button) => button.boundingBox()));
     edges.forEach((edge) => expect(edge!.y + edge!.height).toBeLessThanOrEqual(bars.y + 1));

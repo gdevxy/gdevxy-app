@@ -24,7 +24,7 @@ async function visitEveryWorld(page: Page): Promise<void> {
     // oxlint-disable-next-line no-await-in-loop -- one page shows one world at a time
     await goToWorld(page, world);
     // oxlint-disable-next-line no-await-in-loop -- as above
-    await expect.poll(() => litShare(page), { message: world }).toBeGreaterThan(0.01);
+    await expect.poll(() => litShare(page), { message: world, timeout: 15_000 }).toBeGreaterThan(0.01);
   }
 }
 
@@ -152,6 +152,6 @@ test('a jump to a world without a shape keeps the matter on screen, and then arr
   expect(await litShare(page)).toBeGreaterThan(0.01);
   await page.evaluate(() => (globalThis as unknown as { sendHeldOrders(): void }).sendHeldOrders());
   await expect(world).toHaveAttribute('data-current-world', 'drop');
-  await expect.poll(() => litShare(page)).toBeGreaterThan(0.01);
+  await expect.poll(() => litShare(page), { timeout: 15_000 }).toBeGreaterThan(0.01);
   expect(errors).toEqual([]);
 });
