@@ -35,22 +35,65 @@ test('the card makes no sound before it is pressed, then one bell per burst', as
   expect(await bells()).toEqual([]);
   await burst(page).click();
   await expect(status(page)).toContainText('The card bursts');
-  const heard = await bells();
-  expect(heard).toHaveLength(1);
-  expect(heard[0]).toBeCloseTo(LOWEST_NOTE, 1);
+  await expect.poll(async () => (await bells()).map(Math.round)).toEqual([LOWEST_NOTE]);
 });
 
 test('tapping fast raises the pitch', async ({ page }) => {
   const bells = await listen(page);
   await page.goto(LIGHT_PAGE);
   await swarmReady(page);
+  await burst(page).click();
+  await expect.poll(async () => (await bells()).length).toBe(1);
   await burst(page).evaluate((button: HTMLButtonElement) => {
     button.click();
     button.click();
   });
-  const [first, second] = await bells();
-  expect(second).toBeGreaterThan(first!);
+  const heard = await bells();
+  expect(heard).toHaveLength(3);
+  expect(heard[2]).toBeGreaterThan(heard[0]!);
 });
+
+/** Keeps the audio from running, as a phone call does, until `giveBack` is called. */
+const holdAudio = (page: Page) =>
+  page.addInitScript(() => {
+    let isHeld = true;
+    let release: (() => void) | null = null;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    Object.defineProperty(AudioContext.prototype, 'state', { get: () => (isHeld ? 'suspended' : 'running') });
+    AudioContext.prototype.resume = () => released;
+    Object.assign(globalThis, {
+      giveBack: async (secondsLater: number) => {
+        const now = performance.now.bind(performance);
+        performance.now = () => now() + secondsLater * 1000;
+        isHeld = false;
+        release?.();
+        await released;
+      },
+    });
+  });
+
+for (const [secondsLater, expected] of [
+  [0, 1],
+  [60, 0],
+] as const) {
+  test(`of three bursts without audio, ${expected} rings when it is back after ${secondsLater} seconds`, async ({
+    page,
+  }) => {
+    const bells = await listen(page);
+    await holdAudio(page);
+    await page.goto(LIGHT_PAGE);
+    await swarmReady(page);
+    await burst(page).evaluate((button: HTMLButtonElement) => {
+      for (let i = 0; i < 3; i++) button.click();
+    });
+    expect(await bells()).toEqual([]);
+    await page.evaluate(
+      (later) => (globalThis as unknown as { giveBack(later: number): Promise<void> }).giveBack(later),
+      secondsLater,
+    );
+    expect(await bells()).toHaveLength(expected);
+  });
+}
 
 for (const [name, breakSound] of [
   ['is missing', () => Reflect.deleteProperty(globalThis, 'AudioContext')],
