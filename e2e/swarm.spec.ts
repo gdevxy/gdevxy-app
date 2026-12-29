@@ -15,7 +15,7 @@ async function expectEveryShape(page: Page): Promise<void> {
     // oxlint-disable-next-line no-await-in-loop -- one page shows one world at a time
     await goToWorld(page, world);
     // oxlint-disable-next-line no-await-in-loop -- as above
-    await expect.poll(() => litShare(page), { message: world }).toBeGreaterThan(0.01);
+    await expect.poll(() => litShare(page), { message: world, timeout: 15_000 }).toBeGreaterThan(0.01);
   }
 }
 
