@@ -9,6 +9,7 @@ import { rollD20 } from './domain/dice/roll.ts';
 import { ORIGIN } from './domain/geometry/vector.ts';
 import type { Bitmap } from './domain/matter/shape.ts';
 import { WORLD_IDS, type WorldId } from './domain/stage/world-id.ts';
+import { createSpeaker } from './infrastructure/audio/speaker.ts';
 import { createAnnouncer } from './infrastructure/dom/announcer.ts';
 import { systemClipboard } from './infrastructure/dom/clipboard.ts';
 import { askedCount, deviceQuality, motionPreference } from './infrastructure/dom/device.ts';
@@ -30,6 +31,7 @@ const random = Math.random;
 const sections = findSections();
 const canvas = document.querySelector<HTMLCanvasElement>('canvas.swarm')!;
 const announcer = createAnnouncer(document.querySelector<HTMLElement>('.status')!);
+const speaker = createSpeaker();
 const motion = motionPreference();
 let show: Show | null = null;
 
@@ -72,6 +74,8 @@ async function start(): Promise<void> {
   let digits: Promise<readonly Bitmap[]> | null = null;
   const worlds = createWorlds({
     cardFace,
+    speaker,
+    seconds: () => performance.now() / 1000,
     network,
     digits: () => (digits ??= rasterizeDigits()),
     terminal,

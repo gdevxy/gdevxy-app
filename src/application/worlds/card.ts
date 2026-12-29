@@ -2,6 +2,8 @@ import { turnAround } from '../../domain/geometry/rotation.ts';
 import { chain } from '../../domain/geometry/vector-math.ts';
 import { ORIGIN, type Vec3 } from '../../domain/geometry/vector.ts';
 import type { Bitmap } from '../../domain/matter/shape.ts';
+import { pitchAfter } from '../../domain/sound/pitch.ts';
+import type { Speaker } from '../ports/speaker.ts';
 import { createSubscriptions } from '../subscriptions.ts';
 import type { WorldFactory } from './world.ts';
 
@@ -31,14 +33,22 @@ function tiltTowards([x, y]: Vec3): Tilt {
   return [(x / distance) * angle, (y / distance) * angle];
 }
 
+export interface CardSupplies {
+  readonly cardFace: Bitmap;
+  readonly speaker: Speaker;
+  /** A clock that also runs while nothing is drawn. */
+  readonly seconds: () => number;
+}
+
 export const card =
-  (face: Bitmap): WorldFactory =>
+  ({ cardFace, speaker, seconds: secondsNow }: CardSupplies): WorldFactory =>
   ({ swarm, stage, announcer, random, workshop, reducedMotion, requestFrame }) => {
     const subscriptions = createSubscriptions();
     let pointer: Vec3 | null = null;
     let tilt: Tilt = [0, 0];
     let clock = 0;
     let flash = 0;
+    let lastBurst = -Infinity;
 
     const pose = () => {
       const [sideways, upwards] = tilt;
@@ -46,8 +56,15 @@ export const card =
       swarm.setTransform(chain(REST, turn), PLACE);
     };
 
+    const ring = () => {
+      const now = secondsNow();
+      speaker.ring(pitchAfter(now - lastBurst));
+      lastBurst = now;
+    };
+
     const burst = (origin: Vec3) => {
       announcer.announce('The card bursts and comes back together.');
+      ring();
       if (!reducedMotion) {
         swarm.burst(origin, 1);
         return;
@@ -66,7 +83,7 @@ export const card =
 
     return {
       id: 'card',
-      shape: (count) => workshop.card(count, face),
+      shape: (count) => workshop.card(count, cardFace),
       enter() {
         pose();
         subscriptions.hold(

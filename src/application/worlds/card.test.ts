@@ -1,16 +1,19 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { rotate } from '../../domain/geometry/vector-math.ts';
 import type { Vec3 } from '../../domain/geometry/vector.ts';
+import { createFakeSpeaker, type FakeSpeaker } from '../testing/fake-speaker.ts';
 import { createFakeStage, type FakeStage } from '../testing/fake-stage.ts';
 import { createFakeSwarm, type FakeSwarm } from '../testing/fake-swarm.ts';
 import { createFakeWorkshop } from '../testing/fake-workshop.ts';
 import { card } from './card.ts';
 import type { World } from './world.ts';
 
-const face = { width: 1, height: 1, alpha: new Uint8Array([255]) };
+const cardFace = { width: 1, height: 1, alpha: new Uint8Array([255]) };
 
 let swarm: FakeSwarm;
 let stage: FakeStage;
+let speaker: FakeSpeaker;
+let clock: number;
 let said: string[];
 let frames: number;
 let world: World;
@@ -18,9 +21,11 @@ let world: World;
 const open = (reducedMotion = false) => {
   swarm = createFakeSwarm();
   stage = createFakeStage();
+  speaker = createFakeSpeaker();
+  clock = 0;
   said = [];
   frames = 0;
-  world = card(face)({
+  world = card({ cardFace, speaker, seconds: () => clock })({
     swarm,
     stage,
     announcer: { announce: (text) => said.push(text) },
@@ -75,6 +80,22 @@ describe('the card', () => {
     expect(said).toHaveLength(1);
   });
 
+  test('rings with every burst, higher when tapped faster', () => {
+    clock = 10;
+    stage.act();
+    clock = 10.25;
+    stage.press([0, 0, 0]);
+    clock = 15;
+    stage.act();
+    expect(speaker.rung.map(Math.round)).toEqual([196, 784, 196]);
+  });
+
+  test('is silent once left', () => {
+    world.leave();
+    stage.act();
+    expect(speaker.rung).toEqual([]);
+  });
+
   test('stops listening when left', () => {
     world.leave();
     expect(stage.listeners()).toBe(0);
@@ -90,6 +111,11 @@ describe('with reduced motion', () => {
     stage.move([1, 1, 0]);
     run(2);
     expect(swarm.rotation).toEqual(before);
+  });
+
+  test('rings all the same', () => {
+    stage.act();
+    expect(speaker.rung).toHaveLength(1);
   });
 
   test('lights up instead of bursting, then rests', () => {
