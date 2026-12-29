@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { collectErrors, LIGHT_PAGE, swarmReady } from './support.ts';
+import { collectErrors, goToWorld, LIGHT_PAGE, swarmReady } from './support.ts';
 
 const LOWEST_NOTE = 196;
 
@@ -11,8 +11,16 @@ async function listen(page: Page): Promise<() => Promise<number[]>> {
   await page.addInitScript(() => {
     const partials: { frequency: number }[] = [];
     Object.assign(globalThis, { partials });
+    const recordings: number[] = [];
+    Object.assign(globalThis, { recordings });
+    const play = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...when) {
+      recordings.push(this.buffer!.duration);
+      play.apply(this, when);
+    };
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when) {
+      Object.assign(globalThis, { audio: this.context });
       partials.push({ frequency: this.frequency.value });
       start.call(this, when);
     };
@@ -116,3 +124,57 @@ for (const [name, breakSound] of [
     expect(errors).toEqual([]);
   });
 }
+
+const recordings = (page: Page) =>
+  page.evaluate(() => (globalThis as unknown as { recordings: number[] }).recordings);
+const lootFiles = (page: Page) =>
+  page.evaluate(
+    () => performance.getEntriesByType('resource').filter(({ name }) => name.endsWith('.mp3')).length,
+  );
+/** Comes to the last world and waits until all of its links have landed. */
+const watchLootFall = async (page: Page) => {
+  const landings = await page.evaluateHandle(() => {
+    const seen = { count: 0 };
+    document.addEventListener('animationstart', ({ animationName }) => {
+      if (animationName === 'land') seen.count++;
+    });
+    return seen;
+  });
+  await goToWorld(page, 'drop');
+  await expect.poll(() => landings.evaluate(({ count }) => count)).toBe(7);
+};
+
+test('loot is heard once by a visitor who has burst the card', async ({ page }) => {
+  const bells = await listen(page);
+  await page.goto(LIGHT_PAGE);
+  await swarmReady(page);
+  await burst(page).click();
+  await expect.poll(async () => (await bells()).length).toBe(1);
+  await watchLootFall(page);
+  await expect.poll(async () => (await recordings(page)).length).toBe(1);
+  await goToWorld(page, 'dustythready');
+  await watchLootFall(page);
+  expect(await recordings(page)).toHaveLength(1);
+});
+
+test('loot falls in silence, without a download, for a visitor who made no sound', async ({ page }) => {
+  await listen(page);
+  await page.goto(LIGHT_PAGE);
+  await swarmReady(page);
+  await watchLootFall(page);
+  expect(await recordings(page)).toEqual([]);
+  expect(await lootFiles(page)).toBe(0);
+});
+
+test('the audio rests after the last sound, and wakes for the next', async ({ page }) => {
+  const bells = await listen(page);
+  await page.goto(LIGHT_PAGE);
+  await swarmReady(page);
+  await burst(page).click();
+  await expect.poll(async () => (await bells()).length).toBe(1);
+  const state = () => page.evaluate(() => (globalThis as unknown as { audio: AudioContext }).audio.state);
+  await expect.poll(state, { timeout: 12_000 }).toBe('suspended');
+  await burst(page).click();
+  await expect.poll(async () => (await bells()).length).toBe(2);
+  expect(await state()).toBe('running');
+});

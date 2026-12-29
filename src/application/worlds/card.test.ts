@@ -25,7 +25,7 @@ const open = (reducedMotion = false) => {
   clock = 0;
   said = [];
   frames = 0;
-  world = card({ cardFace, speaker, seconds: () => clock })({
+  world = card({ cardFace, sounds: { bell: speaker.ring }, seconds: () => clock })({
     swarm,
     stage,
     announcer: { announce: (text) => said.push(text) },

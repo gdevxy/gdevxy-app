@@ -3,7 +3,7 @@ import { chain } from '../../domain/geometry/vector-math.ts';
 import { ORIGIN, type Vec3 } from '../../domain/geometry/vector.ts';
 import type { Bitmap } from '../../domain/matter/shape.ts';
 import { pitchAfter } from '../../domain/sound/pitch.ts';
-import type { Speaker } from '../ports/speaker.ts';
+import type { Sounds } from '../sounds.ts';
 import { createSubscriptions } from '../subscriptions.ts';
 import type { WorldFactory } from './world.ts';
 
@@ -35,13 +35,13 @@ function tiltTowards([x, y]: Vec3): Tilt {
 
 export interface CardSupplies {
   readonly cardFace: Bitmap;
-  readonly speaker: Speaker;
+  readonly sounds: Pick<Sounds, 'bell'>;
   /** A clock that also runs while nothing is drawn. */
   readonly seconds: () => number;
 }
 
 export const card =
-  ({ cardFace, speaker, seconds: secondsNow }: CardSupplies): WorldFactory =>
+  ({ cardFace, sounds, seconds: secondsNow }: CardSupplies): WorldFactory =>
   ({ swarm, stage, announcer, random, workshop, reducedMotion, requestFrame }) => {
     const subscriptions = createSubscriptions();
     let pointer: Vec3 | null = null;
@@ -58,7 +58,7 @@ export const card =
 
     const ring = () => {
       const now = secondsNow();
-      speaker.ring(pitchAfter(now - lastBurst));
+      sounds.bell(pitchAfter(now - lastBurst));
       lastBurst = now;
     };
 

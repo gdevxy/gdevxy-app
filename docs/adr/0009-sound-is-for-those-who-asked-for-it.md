@@ -1,24 +1,28 @@
-# 9. Sound is synthesised, and only answers a press
+# 9. Sound is for those who asked for it
 
 Status: accepted, 2026-12-29
 
 ## Context
 
 A visitor asked for a sound when the card bursts, with a pitch that follows how fast it is tapped.
+The falling loot of the last world asks for the sound of a legendary drop.
 Recruiters may open the page in an office.
+Browsers refuse sound until a visitor has pressed something, and scrolling does not count.
 
 ## Decision
 
-- Web Audio makes the sound: a bell of four sine partials in a hall of generated echoes. A recording would add a download, and would have to be bent to reach each note.
-- The only sound is the bell of the card, and only when the visitor bursts it. That is why there is no mute button.
+- The page makes no sound until the visitor bursts the card. That is why there is no mute button.
+- The bell of the card is synthesised with Web Audio: four sine partials in a hall of generated echoes. A recording would have to be bent to reach each note.
 - `pitchAfter` turns the time between two bursts into a note of a pentatonic scale. Its notes overlap in the hall, and in this scale they always make a chord. A continuous glide sounds like a siren.
-- Worlds reach sound through a port, `Speaker`, which stays silent where sound is not possible.
-- Reduced motion does not silence the bell, since it is not motion.
+- The loot drop is a recording from Diablo 3, which belongs to Blizzard. A synthesised version was not recognisable enough. It plays once per visit, as the first link lands, and only for a visitor who has burst the card. `createSounds` holds this rule.
+- Worlds do not know how sound is made. `Speaker` is the port, and it stays silent where sound is not possible.
+- Audio that is held back, as by a phone call, never plays late: only the latest sound waits, for a second at most.
+- Reduced motion does not silence the bell, since it is not motion. The loot does not fall then, so it is not heard either.
 
 ## Consequences
 
-Any note can be played without a file.
-The audio opens with the first burst, so a visitor who never presses the card pays nothing for it.
-That first burst holds the page for a moment, about 130 ms where the browser has played no sound yet.
-Tests can check the notes, but only an ear can judge the bell.
-A sound that starts by itself, or that lasts, needs a way to turn it off and a new decision.
+A visitor who never bursts the card opens no audio and downloads no recording.
+The first burst holds the page for a moment, about 130 ms where the browser has played no sound yet, and fetches the 46 KB of the recording.
+The audio is suspended a few seconds after the last sound, so an open page costs nothing.
+Tests can check the notes, but only an ear can judge the sounds.
+If Blizzard objects, the recording has to go: `loot-drop.mp3` and `playLootDrop`.

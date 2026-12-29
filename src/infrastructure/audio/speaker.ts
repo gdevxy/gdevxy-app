@@ -1,9 +1,13 @@
 import type { Speaker } from '../../application/ports/speaker.ts';
+import lootDropFile from './loot-drop.mp3';
 
 const HALL_SECONDS = 2;
 const HALL_LOUDNESS = 0.9;
 const SILENCE = 0.0001;
 const PATIENCE_MS = 1000;
+const LOOT_DROP_LOUDNESS = 0.22;
+/** Longer than any sound and its echoes. */
+const REST_AFTER_MS = 6000;
 
 interface Tone {
   readonly ratio: number;
@@ -25,6 +29,7 @@ interface Room {
   readonly audio: AudioContext;
   readonly near: AudioNode;
   readonly hall: AudioNode;
+  readonly lootDrop: Promise<AudioBuffer | null>;
 }
 
 /** Noise that fades and darkens, as the echoes of a large hall do. */
@@ -44,6 +49,14 @@ function echoesOf(audio: AudioContext): AudioBuffer {
   return echoes;
 }
 
+async function record(audio: AudioContext, file: string): Promise<AudioBuffer | null> {
+  try {
+    return await audio.decodeAudioData(await (await fetch(file)).arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
 function openRoom(): Room {
   const audio = new AudioContext();
   const near = audio.createDynamicsCompressor();
@@ -53,7 +66,7 @@ function openRoom(): Room {
   const loudness = audio.createGain();
   loudness.gain.value = HALL_LOUDNESS;
   hall.connect(loudness).connect(near);
-  return { audio, near, hall };
+  return { audio, near, hall, lootDrop: record(audio, lootDropFile) };
 }
 
 function sound({ audio, near, hall }: Room, note: number, tone: Tone): void {
@@ -76,30 +89,66 @@ function sound({ audio, near, hall }: Room, note: number, tone: Tone): void {
 
 const ringIn = (room: Room, note: number) => BELL.forEach((tone) => sound(room, note, tone));
 
+function playIn({ audio, near }: Room, recording: AudioBuffer): void {
+  const loudness = audio.createGain();
+  loudness.gain.value = LOOT_DROP_LOUDNESS;
+  loudness.connect(near);
+  const source = audio.createBufferSource();
+  source.buffer = recording;
+  source.connect(loudness);
+  source.start();
+}
+
 /**
  * Opens the audio with the first bell, since browsers allow sound only after the visitor has pressed something.
- * While the audio is not running, only the latest bell waits for it, and not for long.
+ * The audio rests between sounds. While it is not running, only the latest sound waits for it, and not for long.
  */
 export function createSpeaker(): Speaker {
   let room: Room | null = null;
+  let isResting = false;
   let latest = 0;
+  let rest: ReturnType<typeof setTimeout> | undefined;
 
-  const ringOnceRunning = async (opened: Room, note: number) => {
-    const bell = ++latest;
-    const askedAt = performance.now();
+  const restLater = ({ audio }: Room) => {
+    clearTimeout(rest);
+    rest = setTimeout(() => {
+      isResting = true;
+      audio.suspend().catch(() => {});
+    }, REST_AFTER_MS);
+  };
+
+  const onceRunning = async (opened: Room, play: () => void, askedAt: number) => {
+    const turn = ++latest;
+    isResting = false;
     await opened.audio.resume();
-    if (bell === latest && performance.now() - askedAt < PATIENCE_MS) ringIn(opened, note);
+    if (turn === latest && performance.now() - askedAt < PATIENCE_MS) play();
+  };
+
+  const perform = (opened: Room, play: () => void, askedAt = performance.now()) => {
+    restLater(opened);
+    if (opened.audio.state === 'running' && !isResting) play();
+    else onceRunning(opened, play, askedAt).catch(() => {});
   };
 
   return {
     ring(frequency) {
       try {
-        room ??= openRoom();
-        if (room.audio.state === 'running') ringIn(room, frequency);
-        else ringOnceRunning(room, frequency).catch(() => {});
+        const opened = (room ??= openRoom());
+        perform(opened, () => ringIn(opened, frequency));
       } catch {
         // The card bursts in silence.
       }
+    },
+    playLootDrop() {
+      if (!room) return;
+      const opened = room;
+      const askedAt = performance.now();
+      opened.lootDrop
+        .then((recording) => {
+          if (!recording || performance.now() - askedAt >= PATIENCE_MS) return;
+          perform(opened, () => playIn(opened, recording), askedAt);
+        })
+        .catch(() => {});
     },
   };
 }

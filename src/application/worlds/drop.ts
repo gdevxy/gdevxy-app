@@ -1,5 +1,6 @@
 import { ORIGIN } from '../../domain/geometry/vector.ts';
 import type { FallenLoot } from '../ports/fallen-loot.ts';
+import type { Sounds } from '../sounds.ts';
 import { swayAt } from './sway.ts';
 import type { WorldFactory } from './world.ts';
 
@@ -12,8 +13,13 @@ const REST = 0.7;
 
 const glintOf = (link: number) => link + 1;
 
+export interface DropSupplies {
+  readonly fallenLoot: FallenLoot;
+  readonly sounds: Pick<Sounds, 'lootDrop'>;
+}
+
 export const drop =
-  (loot: FallenLoot): WorldFactory =>
+  ({ fallenLoot: loot, sounds }: DropSupplies): WorldFactory =>
   ({ swarm, workshop, reducedMotion }) => {
     let clock = 0;
     let sinceLanding: number[] = [];
@@ -24,6 +30,7 @@ export const drop =
       const next = sinceLanding.length;
       if (untilNext > 0 || next >= loot.count || !loot.isReached(next)) return;
       loot.land(next);
+      if (next === 0) sounds.lootDrop();
       sinceLanding.push(0);
       untilNext = BETWEEN_LANDINGS;
     };

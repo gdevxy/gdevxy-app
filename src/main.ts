@@ -1,6 +1,7 @@
 import { createDirector } from './application/director.ts';
 import type { StageView } from './application/ports/stage-view.ts';
 import { openTerminal } from './application/terminal-session.ts';
+import { createSounds } from './application/sounds.ts';
 import { createWorlds } from './application/worlds/index.ts';
 import { profile } from './content/profile.ts';
 import { unwrittenPage } from './content/unwritten-page.ts';
@@ -31,7 +32,7 @@ const random = Math.random;
 const sections = findSections();
 const canvas = document.querySelector<HTMLCanvasElement>('canvas.swarm')!;
 const announcer = createAnnouncer(document.querySelector<HTMLElement>('.status')!);
-const speaker = createSpeaker();
+const sounds = createSounds(createSpeaker());
 const motion = motionPreference();
 let show: Show | null = null;
 
@@ -74,7 +75,7 @@ async function start(): Promise<void> {
   let digits: Promise<readonly Bitmap[]> | null = null;
   const worlds = createWorlds({
     cardFace,
-    speaker,
+    sounds,
     seconds: () => performance.now() / 1000,
     network,
     digits: () => (digits ??= rasterizeDigits()),

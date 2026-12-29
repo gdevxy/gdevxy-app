@@ -12,16 +12,21 @@ let landed: number[];
 let reached: number;
 let world: World;
 let frames: number;
+let heard: number;
 
 const open = (reducedMotion = false) => {
   swarm = createFakeSwarm();
   landed = [];
   reached = LINKS;
   frames = 0;
+  heard = 0;
   world = drop({
-    count: LINKS,
-    isReached: (index) => index < reached,
-    land: (index) => landed.push(index),
+    fallenLoot: {
+      count: LINKS,
+      isReached: (index) => index < reached,
+      land: (index) => landed.push(index),
+    },
+    sounds: { lootDrop: () => heard++ },
   })({
     swarm,
     stage: createFakeStage(),
@@ -51,6 +56,16 @@ describe('the drop', () => {
     run(3);
     expect(landed).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(lit()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  test('is heard as the first link lands, not with every link', () => {
+    reached = 0;
+    run(2);
+    expect(heard).toBe(0);
+    reached = LINKS;
+    run(4);
+    expect(landed).toHaveLength(LINKS);
+    expect(heard).toBe(1);
   });
 
   test('a glint flares when its link lands, and then keeps a calm light', () => {
