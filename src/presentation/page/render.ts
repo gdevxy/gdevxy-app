@@ -1,5 +1,6 @@
-import type { Link, Person, Profile, Project } from '../../domain/profile/profile.ts';
-import type { WorldId } from '../../domain/stage/world-id.ts';
+import type { Account, Link, Person, Profile, Project } from '../../domain/profile/profile.ts';
+import { WORLD_IDS, type WorldId } from '../../domain/stage/world-id.ts';
+import { ACCOUNT_ICONS, chevrons } from './icons.ts';
 import { html, type Markup } from './markup.ts';
 import { stillFor } from './stills.ts';
 import { terminal } from './terminal.ts';
@@ -18,13 +19,19 @@ export function renderPage(profile: Profile): string {
 const header = ({ person, accounts }: Profile) =>
   html`<header class="masthead">
     <a class="handle" href="#card">${person.handle}</a>
-    <nav aria-label="Accounts">${accounts.map((account) => link(account, handleOn(account.href)))}</nav>
+    <nav aria-label="Accounts">${accounts.map(accountLink)}</nav>
   </header>`;
 
-const world = (id: WorldId, copy: Markup, onStage?: Markup) =>
+const accountLink = ({ id, href, label, kind }: Account) =>
+  html`<a href="${href}" data-loot="${kind}" data-name="${handleOn(href)}"
+    >${ACCOUNT_ICONS[id]}<span class="label">${label}</span></a
+  >`;
+
+const world = (id: WorldId, copy: Markup, onStage?: Markup, below?: Markup) =>
   html`<section class="world" id="${id}" data-world="${id}" aria-labelledby="${id}-title">
     <div class="copy">${copy}</div>
     <div class="stage">${stillFor(id)}${onStage}</div>
+    ${below}
   </section>`;
 
 const card = ({ person, accounts }: Profile) =>
@@ -37,7 +44,13 @@ const card = ({ person, accounts }: Profile) =>
         ${accounts.filter(({ id }) => id === 'email').map(({ href }) => contact(href))}
         ${action('card', 'Burst the card')}
       </div>`,
+    undefined,
+    onward,
   );
+
+const onward = html`<a class="onward" href="#${WORLD_IDS[1]}"
+  ><span>Scroll, it falls apart</span>${chevrons}</a
+>`;
 
 const roleOf = ({ role, employer, tagline }: Person) => `${role} at ${employer}. ${tagline}`;
 
@@ -89,10 +102,18 @@ const handleOn = (href: string) => addressOf(href).split('/').at(-1);
 
 const itemName = ({ name }: Project, { kind }: Link) => (kind === 'source' ? `${name} source` : name);
 
-const link = ({ href, label, kind }: Link, name: string | undefined, owner?: string) =>
+const spokenOwner: Readonly<Partial<Record<Link['kind'], (owner: string) => string>>> = {
+  source: (owner) => ` of ${owner}`,
+  install: (owner) => `, ${owner}`,
+};
+
+const link = ({ href, label, kind }: Link, name: string, owner: string) =>
   html`<a href="${href}" data-loot="${kind}" data-name="${name}"
-    >${label}${owner === undefined || kind !== 'source' ? undefined : html`<span class="spoken"> of ${owner}</span>`}</a
+    >${label}${spoken(spokenOwner[kind]?.(owner))}</a
   >`;
+
+const spoken = (text: string | undefined) =>
+  text === undefined ? undefined : html`<span class="spoken">${text}</span>`;
 
 const action = (id: WorldId, label: string) =>
   html`<button class="button" type="button" data-action="${id}">${label}</button>`;

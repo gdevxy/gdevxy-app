@@ -2,6 +2,7 @@
 @import '@fontsource/departure-mono/latin.css';
 @import './tokens.css';
 @import './layout.css';
+@import './onward.css';
 @import './controls.css';
 @import './terminal.css';
 @import './swarm.css';

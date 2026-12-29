@@ -33,10 +33,7 @@ export const profile: Profile = {
       name: 'Gemumasuta',
       headline: 'A companion for game masters who play in person.',
       body: 'Write your story, know it by heart, and have an answer ready when your players do something else entirely.',
-      links: [
-        { label: 'gemumasuta.com', href: 'https://www.gemumasuta.com', kind: 'site' },
-        { label: 'Source code', href: 'https://github.com/gdevxy/gemumasuta-app', kind: 'source' },
-      ],
+      links: [{ label: 'gemumasuta.com', href: 'https://www.gemumasuta.com', kind: 'site' }],
       action: 'Throw the d20',
     },
     {
@@ -44,7 +41,9 @@ export const profile: Profile = {
       name: 'claude-plus',
       headline: 'Know what your Claude Code session costs, while it runs.',
       body: 'Tokens, cache and plan limits in a live pane beside the conversation. Nothing leaves your machine.',
-      links: [{ label: 'Source code', href: 'https://github.com/gdevxy/claude-plus', kind: 'source' }],
+      links: [
+        { label: 'Install me', href: 'https://github.com/gdevxy/claude-plus#install', kind: 'install' },
+      ],
       action: 'Type a command',
     },
     {

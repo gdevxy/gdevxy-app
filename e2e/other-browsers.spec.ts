@@ -18,7 +18,8 @@ test('the page works in this browser', async ({ page }) => {
   if (!(await hasWebgl2(page))) {
     await page.waitForTimeout(1000);
     await expect(page.locator('.still:visible')).toHaveCount(WORLD_IDS.length);
-    expect(errors).toEqual([]);
+    // A browser that runs out of graphics says so itself. The page has to stay complete.
+    expect(errors.filter((error) => !error.startsWith('WebGL: context lost'))).toEqual([]);
     return;
   }
 

@@ -73,10 +73,10 @@ test('turning the phone during a morph ends in the world on screen', async ({ pa
 test.describe('where the worlds lie above each other', () => {
   test.use({ viewport: { width: 412, height: 915 } });
 
-  for (const [above, below] of [
-    ['card', 'axonia'],
-    ['axonia', 'gemumasuta'],
-    ['claude-plus', 'dustythready'],
+  for (const [above, below, lastWords] of [
+    ['card', 'axonia', '.onward'],
+    ['axonia', 'gemumasuta', '.moves'],
+    ['claude-plus', 'dustythready', '.moves'],
   ] as const) {
     test(`matter turns from ${above} into ${below} in the gap below the words`, async ({ page }) => {
       await page.goto(LIGHT_PAGE);
@@ -84,16 +84,18 @@ test.describe('where the worlds lie above each other', () => {
       const edges = () =>
         page.evaluate(
           (ids) => {
-            const top = document.querySelector(`#${ids.above} .moves`)!.getBoundingClientRect().bottom;
+            const top = document
+              .querySelector(`#${ids.above} ${ids.lastWords}`)!
+              .getBoundingClientRect().bottom;
             const bottom = document.querySelector(`#${ids.below} .copy`)!.getBoundingClientRect().top;
             return { top, bottom };
           },
-          { above, below },
+          { above, below, lastWords },
         );
-      await page.evaluate((id) => {
-        const { bottom } = document.querySelector(`#${id} .moves`)!.getBoundingClientRect();
+      await page.locator(`#${above} ${lastWords}`).evaluate((words) => {
+        const { bottom } = words.getBoundingClientRect();
         scrollBy({ top: bottom - innerHeight * 0.6, behavior: 'instant' });
-      }, above);
+      });
       const { top, bottom } = await edges();
       const gap = { x: 0, y: top, width: 412, height: Math.min(915, bottom) - top };
       await expect.poll(() => litShare(page, gap), { timeout: 15_000 }).toBeGreaterThan(0.04);

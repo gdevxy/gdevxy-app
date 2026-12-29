@@ -164,3 +164,19 @@ test.describe('by touch', () => {
   });
 });
 /* oxlint-enable no-await-in-loop */
+
+test('the way down leads to the first project', async ({ page }) => {
+  await page.goto(LIGHT_PAGE);
+  await swarmReady(page);
+  await page.locator('.onward').click();
+  await expect(page.locator('html')).toHaveAttribute('data-current-world', 'axonia');
+  await expect(page.locator('#axonia h2')).toBeInViewport();
+});
+
+test('the way down moves, except with reduced motion', async ({ page }) => {
+  await page.goto(LIGHT_PAGE);
+  const moving = () => page.locator('.onward').evaluate((cue) => cue.getAnimations({ subtree: true }).length);
+  expect(await moving()).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(moving).toBe(0);
+});

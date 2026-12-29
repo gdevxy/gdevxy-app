@@ -31,7 +31,7 @@ To add a project:
 4. Add its drawing for the page without a swarm to `src/presentation/page/stills`.
 5. Add its colors to `src/presentation/styles/tokens.css`, its night color to the background of `html` in `layout.css`, and its lettering there too.
 6. Give its link in the drop a place in the grid of `.loot` in `layout.css`, and a glint in `src/domain/matter/ground.ts`.
-   The glints lie in the order of the links: accounts, sites, source code.
+   The glints lie in the order of the links: accounts, sites, code to read or install.
 
 The type check names the places in the code that still miss the new project, and `src/new-project.test.ts` those in the styles and in the ground.
 Some other unit tests list all projects or glints, and fail until the new one is added.

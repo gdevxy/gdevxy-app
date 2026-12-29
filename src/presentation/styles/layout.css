@@ -351,7 +351,7 @@ html:not([data-swarm='on']) button {
   }
 
   [data-world='card'] .copy {
-    padding-bottom: 1.75rem;
+    padding-bottom: 3.75rem;
   }
 
   [data-world='drop'] {

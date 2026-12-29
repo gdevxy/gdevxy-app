@@ -24,13 +24,15 @@ test('the projects come in the order of their worlds', () => {
   ]);
 });
 
-test('only projects with public code link to it', () => {
+test('claude-plus leads to its installation', () => {
+  expect(profile.projects.find(({ id }) => id === 'claude-plus')?.links).toEqual([
+    { label: 'Install me', href: 'https://github.com/gdevxy/claude-plus#install', kind: 'install' },
+  ]);
+});
+
+test('only DustyThready links to its source code', () => {
   const sources = profile.projects.flatMap((project) =>
     project.links.filter((link) => link.kind === 'source').map((link) => [project.id, link.href]),
   );
-  expect(sources).toEqual([
-    ['gemumasuta', 'https://github.com/gdevxy/gemumasuta-app'],
-    ['claude-plus', 'https://github.com/gdevxy/claude-plus'],
-    ['dustythready', 'https://github.com/gdevxy/dustythready'],
-  ]);
+  expect(sources).toEqual([['dustythready', 'https://github.com/gdevxy/dustythready']]);
 });

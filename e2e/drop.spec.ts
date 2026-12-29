@@ -80,8 +80,12 @@ test.describe('holding Alt', () => {
       content: '"Gemumasuta" / ""',
       color: 'rgb(195, 161, 255)',
     });
-    expect(await labelOf(page, '#gemumasuta [data-loot="source"]')).toEqual({
-      content: '"Gemumasuta source" / ""',
+    expect(await labelOf(page, '#claude-plus [data-loot="install"]')).toEqual({
+      content: '"claude-plus" / ""',
+      color: 'rgb(143, 184, 255)',
+    });
+    expect(await labelOf(page, '#dustythready [data-loot="source"]')).toEqual({
+      content: '"DustyThready source" / ""',
       color: 'rgb(143, 184, 255)',
     });
     await page.keyboard.up('Alt');

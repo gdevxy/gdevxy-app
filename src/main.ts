@@ -36,6 +36,12 @@ let show: Show | null = null;
 const bringIntoView = (section: HTMLElement) =>
   section.scrollIntoView({ block: 'center', behavior: motion.matches ? 'auto' : 'smooth' });
 
+document.querySelector<HTMLAnchorElement>('.onward')!.addEventListener('click', (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || motion.matches) return;
+  event.preventDefault();
+  sections[WORLD_IDS[1]].scrollIntoView({ behavior: 'smooth' });
+});
+
 const toStage = (x: number, y: number) => show?.toStage(x, y) ?? ORIGIN;
 
 const stages = Object.fromEntries(

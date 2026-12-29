@@ -67,6 +67,48 @@ for (const [width, height] of [
   });
 }
 
+for (const [width, height] of [
+  [320, 640],
+  [360, 640],
+  [390, 664],
+  [412, 915],
+  [820, 1180],
+  [740, 360],
+  [1024, 768],
+  [1280, 640],
+  [1440, 900],
+  [2560, 1300],
+] as const) {
+  test(`the way down is in sight and covers nothing at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const onward = page.locator('.onward');
+    await expect(onward).toBeInViewport({ ratio: 1 });
+    const cue = (await onward.boundingBox())!;
+    const others = await page
+      .locator('#card :is(h1, .role, .place, .button:visible)')
+      .evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON() as DOMRect));
+    for (const { left, right, top, bottom } of others) {
+      const apart =
+        right <= cue.x || left >= cue.x + cue.width || bottom <= cue.y || top >= cue.y + cue.height;
+      expect(apart).toBe(true);
+    }
+  });
+}
+
+test('the accounts can be tapped, by name, at every width', async ({ page }) => {
+  for (const width of [320, 412, 820, 1440]) {
+    /* oxlint-disable no-await-in-loop -- one page has one size at a time */
+    await page.setViewportSize({ width, height: 800 });
+    for (const { label } of profile.accounts) {
+      const account = page.getByRole('banner').getByRole('link', { name: label, exact: true });
+      const box = (await account.boundingBox())!;
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      await expect(account.locator('svg')).toBeVisible();
+    }
+    /* oxlint-enable no-await-in-loop */
+  }
+});
+
 test('"Get in touch" opens an email', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Get in touch' })).toHaveAttribute(
     'href',

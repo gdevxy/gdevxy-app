@@ -7,6 +7,16 @@
   white-space: nowrap;
 }
 
+@media (width < 600px) {
+  .masthead .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 5px;
@@ -35,6 +45,23 @@
   padding-inline: 0.375rem;
   color: inherit;
   text-decoration: none;
+}
+
+.icon {
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: currentcolor;
+}
+
+.masthead nav a {
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: 0.625rem;
+  min-width: 2.75rem;
+}
+
+.masthead nav a:hover .icon {
+  fill: var(--account);
 }
 
 .masthead .handle {
@@ -77,6 +104,25 @@
   text-underline-offset: 0.4em;
 }
 
+/* Both fit on one line, which leaves room for the way down. */
+@media (width < 420px), (height < 30rem) {
+  [data-world='card'] .button {
+    padding: 0.875rem 1rem;
+    font-size: 1rem;
+  }
+
+  [data-world='card'] .button[data-action='card'] {
+    padding-inline: 0;
+  }
+}
+
+@media (width < 380px), (height < 30rem) {
+  [data-world='card'] .button {
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
+}
+
 .button:active {
   transform: translateY(2px);
 }
@@ -110,7 +156,7 @@
   --accent: var(--site);
 }
 
-.loot [data-loot='source'] {
+.loot :is([data-loot='source'], [data-loot='install']) {
   --accent: var(--source);
 }
 
@@ -133,14 +179,4 @@
 
 .loot a:hover * {
   color: #08080c;
-}
-
-@media (width < 400px) {
-  .masthead {
-    font-size: 0.8125rem;
-  }
-
-  .masthead .handle {
-    font-size: 1rem;
-  }
 }

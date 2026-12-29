@@ -79,6 +79,29 @@ test('shows a project with its text, aside and links', () => {
   expect(section).toMatch(/href="https:\/\/example.com\/axonia\/code"[^>]*data-loot="source"/);
 });
 
+test('an account in the masthead has an icon and keeps its name', () => {
+  const masthead = page.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '';
+  expect(masthead).toMatch(
+    /<a href="mailto:ada@example.com"[^>]*>\s*<svg[^>]*aria-hidden="true"[\s\S]*?<\/svg>\s*<span class="label">Email<\/span>/,
+  );
+});
+
+test('the first section shows the way down to the next one', () => {
+  expect(sectionOf('card')).toMatch(/<a class="onward" href="#axonia"/);
+  expect(count(/class="onward"/g)).toBe(1);
+});
+
+test('a link to an installation says what it installs', () => {
+  const [first, ...others] = profile.projects;
+  const installable = {
+    ...first!,
+    links: [{ label: 'Install me', href: 'https://example.com/#install', kind: 'install' as const }],
+  };
+  const section = renderPage({ ...profile, projects: [installable, ...others] });
+  expect(section).toContain('data-loot="install" data-name="Name of axonia"');
+  expect(section).toContain('Install me<span class="spoken">, Name of axonia</span>');
+});
+
 test('the drop leaves every account and one link per project', () => {
   expect([...sectionOf('drop').matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual([
     'mailto:ada@example.com',

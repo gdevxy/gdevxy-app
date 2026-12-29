@@ -9,7 +9,7 @@ const ICO_SIZES = [16, 32, 48];
 const PORT = Number(process.env['IMAGE_PORT'] ?? 4174);
 
 const FOR_SHARING = `
-  .masthead nav, .masthead::before, .moves, .status { display: none !important; }
+  .masthead nav, .masthead::before, .moves, .onward, .status { display: none !important; }
   .masthead { background: none !important; margin-top: 14px !important; }
   .masthead .handle { font-size: 34px !important; }
   .copy { padding-block: 76px 0 !important; }

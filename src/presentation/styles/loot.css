@@ -10,7 +10,8 @@ a[data-loot] {
   --rarity: var(--site);
 }
 
-[data-loot='source'] {
+[data-loot='source'],
+[data-loot='install'] {
   --rarity: var(--source);
 }
 
