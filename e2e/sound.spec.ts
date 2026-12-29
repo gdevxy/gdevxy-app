@@ -99,7 +99,9 @@ for (const [secondsLater, expected] of [
       (later) => (globalThis as unknown as { giveBack(later: number): Promise<void> }).giveBack(later),
       secondsLater,
     );
-    expect(await bells()).toHaveLength(expected);
+    const heard = await bells();
+    expect(heard).toHaveLength(expected);
+    heard.forEach((note) => expect(note).toBeGreaterThan(LOWEST_NOTE + 1));
   });
 }
 
@@ -131,6 +133,9 @@ const lootFiles = (page: Page) =>
   page.evaluate(
     () => performance.getEntriesByType('resource').filter(({ name }) => name.endsWith('.mp3')).length,
   );
+const audioState = (page: Page) =>
+  page.evaluate(() => (globalThis as unknown as { audio: AudioContext }).audio.state);
+const audioRests = (page: Page) => expect.poll(() => audioState(page), { timeout: 12_000 }).toBe('suspended');
 /** Comes to the last world and waits until all of its links have landed. */
 const watchLootFall = async (page: Page) => {
   const landings = await page.evaluateHandle(() => {
@@ -144,12 +149,13 @@ const watchLootFall = async (page: Page) => {
   await expect.poll(() => landings.evaluate(({ count }) => count)).toBe(7);
 };
 
-test('loot is heard once by a visitor who has burst the card', async ({ page }) => {
+test('loot wakes the audio, and is heard once by a visitor who has burst the card', async ({ page }) => {
   const bells = await listen(page);
   await page.goto(LIGHT_PAGE);
   await swarmReady(page);
   await burst(page).click();
   await expect.poll(async () => (await bells()).length).toBe(1);
+  await audioRests(page);
   await watchLootFall(page);
   await expect.poll(async () => (await recordings(page)).length).toBe(1);
   await goToWorld(page, 'dustythready');
@@ -172,9 +178,8 @@ test('the audio rests after the last sound, and wakes for the next', async ({ pa
   await swarmReady(page);
   await burst(page).click();
   await expect.poll(async () => (await bells()).length).toBe(1);
-  const state = () => page.evaluate(() => (globalThis as unknown as { audio: AudioContext }).audio.state);
-  await expect.poll(state, { timeout: 12_000 }).toBe('suspended');
+  await audioRests(page);
   await burst(page).click();
   await expect.poll(async () => (await bells()).length).toBe(2);
-  expect(await state()).toBe('running');
+  expect(await audioState(page)).toBe('running');
 });
