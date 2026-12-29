@@ -1,8 +1,13 @@
 import type { Profile } from '../profile/profile.ts';
+import { timePlayed } from '../profile/time-played.ts';
 
 export const COMMANDS = ['help', 'whoami', 'projects', 'cost', 'install', 'roll', 'clear'] as const;
 
 export type Command = (typeof COMMANDS)[number];
+
+/** Answered, but told to nobody. */
+const SECRETS = ['played'] as const;
+const ANSWERED = [...COMMANDS, ...SECRETS];
 
 export interface PageStats {
   readonly particles: number;
@@ -20,6 +25,7 @@ export interface CommandEnv {
   readonly profile: Profile;
   readonly stats: () => PageStats;
   readonly roll: () => number;
+  readonly now: () => Date;
 }
 
 const LONGEST_INPUT = 200;
@@ -44,7 +50,17 @@ export const typedIn = (input: string) => input.slice(0, LONGEST_INPUT).trim();
 const emailOf = ({ accounts }: Profile) =>
   accounts.filter((account) => account.id === 'email').map((account) => account.href.replace(/^mailto:/, ''));
 
-const answers: Record<Command, (env: CommandEnv) => CommandResult> = {
+const counted = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'}`;
+
+const durationOf = (seconds: number) =>
+  [
+    counted(Math.floor(seconds / 86_400), 'day'),
+    counted(Math.floor(seconds / 3600) % 24, 'hour'),
+    counted(Math.floor(seconds / 60) % 60, 'minute'),
+    counted(seconds % 60, 'second'),
+  ].join(', ');
+
+const answers: Record<(typeof ANSWERED)[number], (env: CommandEnv) => CommandResult> = {
   help: () =>
     lines(...COMMANDS.map((command) => `${command.padEnd(LONGEST_COMMAND)}  ${EXPLANATIONS[command]}`)),
   whoami: ({ profile }) => {
@@ -63,11 +79,20 @@ const answers: Record<Command, (env: CommandEnv) => CommandResult> = {
   install: () => ({ kind: 'install', command: INSTALL_COMMAND }),
   roll: ({ roll }) => lines(`You rolled ${roll()}.`),
   clear: () => ({ kind: 'clear' }),
+  played: ({ profile, now }) => {
+    const { level, totalSeconds, levelSeconds } = timePlayed(profile.person.born, now());
+    return lines(
+      `Total time played: ${durationOf(totalSeconds)}`,
+      `Time played this level: ${durationOf(levelSeconds)}`,
+      `Level ${level}. No rested XP.`,
+    );
+  },
 };
 
 export function runCommand(input: string, env: CommandEnv): CommandResult {
   const typed = typedIn(input);
   if (!typed) return lines();
-  const command = COMMANDS.find((known) => known === typed.toLowerCase());
+  const name = typed.toLowerCase().replace(/^\//, '');
+  const command = ANSWERED.find((known) => known === name);
   return command ? answers[command](env) : lines(`command not found: ${typed}. Try help.`);
 }

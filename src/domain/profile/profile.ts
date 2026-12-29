@@ -27,6 +27,7 @@ export interface Person {
   readonly employer: string;
   readonly tagline: string;
   readonly place: string;
+  readonly born: Date;
 }
 
 export interface Profile {

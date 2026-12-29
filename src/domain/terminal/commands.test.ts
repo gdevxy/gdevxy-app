@@ -19,6 +19,7 @@ const profile: Profile = {
     employer: 'Engines Ltd',
     tagline: '',
     place: 'London',
+    born: new Date('1986-12-09T14:04:00+01:00'),
   },
   accounts: [
     { id: 'github', label: 'GitHub', href: 'https://github.com/ada', kind: 'account' },
@@ -32,15 +33,18 @@ const profile: Profile = {
   ],
 };
 
-const run = (input: string, frameMs = 12.34) =>
+const NOW = '2026-12-29T17:16:09Z';
+
+const run = (input: string, frameMs = 12.34, now = NOW) =>
   runCommand(input, {
     profile,
     stats: () => ({ particles: 30720, frameMs, bytesLoaded: 245_760 }),
     roll: () => 14,
+    now: () => new Date(now),
   });
 
-const linesOf = (input: string, frameMs?: number) => {
-  const result = run(input, frameMs);
+const linesOf = (input: string, frameMs?: number, now?: string) => {
+  const result = run(input, frameMs, now);
   if (result.kind !== 'lines') throw new Error(`${input} answered ${result.kind}`);
   return result.lines;
 };
@@ -103,13 +107,39 @@ describe('runCommand', () => {
     expect(run('  HELP ')).toEqual(run('help'));
   });
 
+  test.each(['played', '/played', '/PLAYED'])('%s tells the age as a game would', (input) => {
+    expect(linesOf(input)).toEqual([
+      'Total time played: 14630 days, 4 hours, 12 minutes, 9 seconds',
+      'Time played this level: 20 days, 4 hours, 12 minutes, 9 seconds',
+      'Level 40. No rested XP.',
+    ]);
+  });
+
+  test('played counts one of each in the singular', () => {
+    expect(linesOf('played', undefined, '2026-12-10T14:05:01Z')[1]).toBe(
+      'Time played this level: 1 day, 1 hour, 1 minute, 1 second',
+    );
+  });
+
+  test('played stays a secret', () => {
+    expect(COMMANDS).not.toContain('played');
+    expect(linesOf('help').join('\n')).not.toContain('played');
+  });
+
+  test('one leading slash is fine', () => {
+    expect(run('/help')).toEqual(run('help'));
+  });
+
   test.each(['', '   '])('blank input %j says nothing', (input) => {
     expect(linesOf(input)).toEqual([]);
   });
 
-  test.each(['x', 'constructor', 'toString'])('%s is not a command', (input) => {
-    expect(linesOf(input)).toEqual([`command not found: ${input}. Try help.`]);
-  });
+  test.each(['x', 'constructor', 'toString', '/', '//help', '/constructor'])(
+    '%s is not a command',
+    (input) => {
+      expect(linesOf(input)).toEqual([`command not found: ${input}. Try help.`]);
+    },
+  );
 
   test('cuts input to 200 characters', () => {
     expect(linesOf('x'.repeat(500))).toEqual([`command not found: ${'x'.repeat(200)}. Try help.`]);

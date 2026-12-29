@@ -4,7 +4,15 @@ import { openTerminal, type TerminalSession } from './terminal-session.ts';
 import { createFakeClipboard, createFakeTerminal, type FakeTerminal } from './testing/fake-terminal.ts';
 
 const profile: Profile = {
-  person: { name: 'Ada', handle: 'ada', role: 'Analyst', employer: 'Engines', tagline: '', place: 'London' },
+  person: {
+    name: 'Ada',
+    handle: 'ada',
+    role: 'Analyst',
+    employer: 'Engines',
+    tagline: '',
+    place: 'London',
+    born: new Date('1986-12-09T14:04:00+01:00'),
+  },
   accounts: [],
   projects: [],
 };
@@ -12,6 +20,7 @@ const env = {
   profile,
   stats: () => ({ particles: 1, frameMs: 2, bytesLoaded: 3 }),
   roll: () => 14,
+  now: () => new Date('2026-12-29T17:16:09Z'),
 };
 
 let view: FakeTerminal;

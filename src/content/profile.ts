@@ -8,6 +8,7 @@ export const profile: Profile = {
     employer: 'Migros Online',
     tagline: 'Community builder.',
     place: 'Lausanne, Switzerland',
+    born: new Date('1986-12-09T14:04:00+01:00'),
   },
   accounts: [
     { id: 'email', label: 'Email', href: 'mailto:gdevxy@gmail.com', kind: 'account' },

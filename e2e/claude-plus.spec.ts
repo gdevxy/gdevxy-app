@@ -57,6 +57,16 @@ test('every command has a button, which leaves the keyboard of a phone closed', 
   await expect(lines(page)).toHaveCount(0);
 });
 
+test('/played tells the age, and fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await openTerminal(page);
+  await run(page, '/played');
+  await expect(output(page)).toContainText(/Level \d+\. No rested XP\./);
+  const [content, room] = await output(page).evaluate((log) => [log.scrollWidth, log.clientWidth]);
+  expect(content).toBe(room);
+  await expect(command(page, 'played')).toHaveCount(0);
+});
+
 test('cost shows what the page measures', async ({ page }) => {
   await openTerminal(page);
   await command(page, 'cost').click();

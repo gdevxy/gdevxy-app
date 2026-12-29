@@ -10,6 +10,7 @@ const profile: Profile = {
     employer: 'Example Works',
     tagline: 'Gardener.',
     place: 'Somewhere',
+    born: new Date('1986-12-09T14:04:00+01:00'),
   },
   accounts: [
     { id: 'email', label: 'Email', href: 'mailto:ada@example.com', kind: 'account' },

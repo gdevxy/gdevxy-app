@@ -36,3 +36,7 @@ test('only DustyThready links to its source code', () => {
   );
   expect(sources).toEqual([['dustythready', 'https://github.com/gdevxy/dustythready']]);
 });
+
+test('time is counted from the minute of birth, in Swiss winter time', () => {
+  expect(profile.person.born.toISOString()).toBe('1986-12-09T13:04:00.000Z');
+});

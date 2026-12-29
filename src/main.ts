@@ -51,7 +51,11 @@ const stages = Object.fromEntries(
 const stats = () => readPageStats(show);
 const roll = () => rollD20(systemDice);
 const view = createTerminalView(sections['claude-plus']);
-const session = openTerminal({ view, clipboard: systemClipboard, env: { profile, stats, roll } });
+const session = openTerminal({
+  view,
+  clipboard: systemClipboard,
+  env: { profile, stats, roll, now: () => new Date() },
+});
 const terminal = { view, session, stats, scrolled: scrolledShare };
 
 installLoot(document);
