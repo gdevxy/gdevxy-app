@@ -1,0 +1,5 @@
+{
+  "plugins": ["typescript", "import", "unicorn", "oxc"],
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "ignorePatterns": ["dist", ".superpowers", ".claude"]
+}

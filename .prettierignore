@@ -1,0 +1,8 @@
+dist
+pnpm-lock.yaml
+.superpowers
+.serena
+.claude
+docs/superpowers
+test-results
+playwright-report

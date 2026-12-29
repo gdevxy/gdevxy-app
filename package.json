@@ -1,0 +1,40 @@
+{
+  "name": "gdevxy-app",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.18.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "lint": "oxlint --deny-warnings && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "check-size": "node scripts/check-size.ts",
+    "verify": "pnpm run \"/^check:/\" && pnpm e2e",
+    "check:lint": "pnpm lint",
+    "check:test": "pnpm test",
+    "check:build": "pnpm build && pnpm check-size"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "6.0.2",
+    "@fontsource/departure-mono": "6.0.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.19.5",
+    "@types/three": "0.188.0",
+    "oxlint": "1.100.0",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}

@@ -1,0 +1,127 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { profile } from '../src/content/profile.ts';
+
+test.use({ javaScriptEnabled: false });
+test.beforeEach(({ page }) => page.goto('/'));
+
+const links = [...profile.accounts, ...profile.projects.flatMap((project) => project.links)];
+
+test('shows who Gabriel is and every link', async ({ page }) => {
+  await expect(page.getByRole('heading', { level: 1, name: 'Gabriel Dinant' })).toBeVisible();
+  await expect(page.getByText('Staff Software Engineer at Migros Online. Community builder.')).toBeVisible();
+  await expect(page.getByText('Lausanne, Switzerland')).toBeVisible();
+  await Promise.all(links.map(({ href }) => expect(page.locator(`a[href="${href}"]`).first()).toBeVisible()));
+});
+
+for (const size of [null, { width: 320, height: 640 }, { width: 820, height: 1180 }]) {
+  test(`the first screen needs no scrolling at ${size ? `${size.width}x${size.height}` : 'project size'}`, async ({
+    page,
+  }) => {
+    if (size) await page.setViewportSize(size);
+    const essentials = [
+      page.getByRole('heading', { level: 1 }),
+      page.getByText('Staff Software Engineer at'),
+      page.getByText('Lausanne, Switzerland'),
+      page.getByRole('link', { name: 'Get in touch' }),
+    ];
+    await Promise.all(essentials.map((essential) => expect(essential).toBeInViewport({ ratio: 1 })));
+  });
+}
+
+for (const [width, height] of [
+  [720, 450],
+  [667, 375],
+  [740, 360],
+  [640, 360],
+  [844, 390],
+  [799, 600],
+] as const) {
+  test(`the masthead covers neither the name nor "Get in touch" at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const masthead = (await page.getByRole('banner').boundingBox())!;
+    const essentials = [
+      page.getByRole('heading', { level: 1 }),
+      page.getByRole('link', { name: 'Get in touch' }),
+    ];
+    await Promise.all(essentials.map((essential) => expect(essential).toBeInViewport({ ratio: 1 })));
+    const boxes = await Promise.all(essentials.map((essential) => essential.boundingBox()));
+    boxes.forEach((box) => expect(box!.y).toBeGreaterThanOrEqual(masthead.y + masthead.height));
+  });
+}
+
+for (const [width, height] of [
+  [320, 256],
+  [500, 520],
+  [640, 360],
+] as const) {
+  test(`the name starts below the masthead, and the card has room, at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const masthead = (await page.getByRole('banner').boundingBox())!;
+    const name = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+    const drawing = (await page.locator('#card .still').boundingBox())!;
+    expect(name.y).toBeGreaterThanOrEqual(masthead.y + masthead.height);
+    expect(drawing.height).toBeGreaterThanOrEqual(100);
+  });
+}
+
+test('"Get in touch" opens an email', async ({ page }) => {
+  await expect(page.getByRole('link', { name: 'Get in touch' })).toHaveAttribute(
+    'href',
+    'mailto:gdevxy@gmail.com',
+  );
+});
+
+for (const width of [320, 412, 820, 1440]) {
+  test(`keeps all text inside, and does not scroll sideways, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await page.mouse.move(width / 2, 300);
+    await page.mouse.wheel(400, 0);
+    const { scrolled, widest, furthest } = await page.evaluate(() => ({
+      scrolled: window.scrollX,
+      widest: document.documentElement.scrollWidth,
+      furthest: Math.max(
+        ...[...document.querySelectorAll('a, h1, h2, p')].map((text) => text.getBoundingClientRect().right),
+      ),
+    }));
+    expect(scrolled).toBe(0);
+    expect(widest).toBeLessThanOrEqual(width);
+    expect(furthest).toBeLessThanOrEqual(width);
+  });
+}
+
+test('offers nothing that needs JavaScript, and shows the drawings instead', async ({ page }) => {
+  await expect(page.locator('button:visible, input:visible')).toHaveCount(0);
+  await expect(page.locator('.still:visible')).toHaveCount(6);
+});
+
+test('every world fills the screen', async ({ page }) => {
+  const heights = await page
+    .locator('section[data-world]')
+    .evaluateAll((sections) =>
+      sections.map((section) => section.getBoundingClientRect().height / window.innerHeight),
+    );
+  expect(heights).toHaveLength(6);
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(0.999);
+});
+
+test('the skip link moves focus to the main content', async ({ page }) => {
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test.describe('accessibility', () => {
+  test.use({ javaScriptEnabled: true });
+
+  test('axe finds no violation, with and without the swarm', async ({ page }) => {
+    const violations = async () => (await new AxeBuilder({ page }).analyze()).violations;
+    expect(await violations()).toEqual([]);
+    await page.evaluate(() => document.documentElement.setAttribute('data-swarm', 'on'));
+    await expect(page.getByLabel('Type a command')).toBeVisible();
+    expect(await violations()).toEqual([]);
+  });
+});

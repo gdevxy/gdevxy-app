@@ -1,0 +1,150 @@
+a[data-loot] {
+  position: relative;
+}
+
+[data-loot='account'] {
+  --rarity: var(--account);
+}
+
+[data-loot='site'] {
+  --rarity: var(--site);
+}
+
+[data-loot='source'] {
+  --rarity: var(--source);
+}
+
+html[data-loot='on'] a[data-loot]:not(:where(.loot a))::after {
+  content: attr(data-name);
+  content: attr(data-name) / '';
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 3;
+  width: max-content;
+  padding: 0.3rem 0.6rem 0.4rem;
+  background: rgb(4 4 6 / 0.94);
+  color: var(--rarity);
+  font: 1rem/1.2 var(--pixel);
+  letter-spacing: 0;
+}
+
+html[data-loot='on'] a[data-loot]:not(:where(.loot a)):hover::after {
+  background: var(--rarity);
+  color: #08080c;
+}
+
+/* Below the last line, where no words are. */
+html[data-loot='on'] .moves a[data-loot]:not(.button)::after {
+  top: calc(100% - 0.25rem);
+  bottom: auto;
+}
+
+@media (height < 30rem) {
+  html[data-loot='on'] .moves .button[data-loot]::after {
+    padding: 0 0.5rem 0.125rem;
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+}
+
+@media (width < 600px) {
+  html[data-loot='on'] .moves a[data-loot]:not(.button)::after {
+    max-width: 9rem;
+  }
+}
+
+html[data-loot='on'] .masthead a[data-loot]::after {
+  top: calc(100% - 0.25rem);
+  bottom: auto;
+  left: auto;
+  right: 0;
+}
+
+html[data-loot='on'] .masthead a[data-loot]:nth-child(even)::after {
+  top: calc(100% + 1.65rem);
+}
+
+html[data-loot='on'] .loot a:not(:hover) {
+  background: color-mix(in srgb, var(--rarity) 22%, #040406);
+  box-shadow:
+    0 0 0 2px var(--rarity),
+    0 0 2rem color-mix(in srgb, var(--rarity) 45%, transparent);
+}
+
+html[data-loot='on'] .loot a:not(:hover) .address {
+  color: var(--ink);
+}
+
+.loot {
+  --bounce: 0.75rem;
+}
+
+@media (width >= 1100px) {
+  .loot {
+    --bounce: 1.25rem;
+  }
+}
+
+.loot a[data-landing] {
+  animation: land 0.6s;
+}
+
+/* Reaches as far down as the link bounces up, so that a click never falls through. */
+.loot a[data-landing]::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 calc(var(--bounce) * -1);
+}
+
+@keyframes land {
+  0% {
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+
+  38% {
+    transform: translateY(calc(var(--bounce) * -1));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+
+  66% {
+    transform: none;
+    box-shadow:
+      0 0 0 2px var(--rarity),
+      0 0 3rem color-mix(in srgb, var(--rarity) 70%, transparent);
+    animation-timing-function: ease-out;
+  }
+
+  78% {
+    transform: translateY(-0.25rem);
+  }
+
+  90% {
+    transform: none;
+  }
+}
+
+.hint {
+  display: none;
+  width: fit-content;
+  margin-top: 1.25rem;
+  color: var(--dim);
+  font: 1rem/1.4 var(--pixel);
+}
+
+.hint:not([data-ready]) {
+  visibility: hidden;
+}
+
+.hint kbd {
+  padding: 0.1rem 0.5rem 0.2rem;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hint {
+    display: block;
+  }
+}

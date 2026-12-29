@@ -1,0 +1,18 @@
+html[data-swarm='on'] [data-world='dustythready'] .stage {
+  cursor: crosshair;
+}
+
+.cut-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cut-line path {
+  fill: #fff6df;
+  stroke: #ffe2a0;
+  stroke-width: 1.5;
+}

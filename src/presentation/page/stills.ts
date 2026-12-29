@@ -1,0 +1,19 @@
+import type { WorldId } from '../../domain/stage/world-id.ts';
+import type { Markup } from './markup.ts';
+import { cardStill } from './stills/card.ts';
+import { dieStill } from './stills/die.ts';
+import { groundStill } from './stills/ground.ts';
+import { networkStill } from './stills/network.ts';
+import { paneStill } from './stills/pane.ts';
+import { ribbonStill } from './stills/ribbon.ts';
+
+const STILLS: Record<WorldId, () => Markup> = {
+  card: cardStill,
+  axonia: networkStill,
+  gemumasuta: dieStill,
+  'claude-plus': paneStill,
+  dustythready: ribbonStill,
+  drop: groundStill,
+};
+
+export const stillFor = (id: WorldId): Markup => STILLS[id]();

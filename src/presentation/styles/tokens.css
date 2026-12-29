@@ -1,0 +1,53 @@
+:root {
+  color-scheme: dark;
+
+  --display: 'Bricolage Grotesque Variable', 'Arial Narrow', system-ui, sans-serif;
+  --pixel: 'Departure Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --night: #08080c;
+  --ink: #f1f1f8;
+  --dim: #b3b5c9;
+  --accent: #dcdef4;
+
+  --account: #f2c55c;
+  --site: #c3a1ff;
+  --source: #8fb8ff;
+
+  --gutter: clamp(1.25rem, 5vw, 6.5rem);
+  --masthead: 4.5rem;
+}
+
+[data-world='axonia'] {
+  --night: #100615;
+  --ink: #fdeef6;
+  --dim: #cbaec4;
+  --accent: #ff7eb0;
+}
+
+[data-world='gemumasuta'] {
+  --night: #081312;
+  --ink: #fbf1ec;
+  --dim: #a9c0ba;
+  --accent: #ff6a4d;
+}
+
+[data-world='claude-plus'] {
+  --night: #15110f;
+  --ink: #f8efe9;
+  --dim: #c4b2a8;
+  --accent: #e58b6c;
+}
+
+[data-world='dustythready'] {
+  --night: #0b0719;
+  --ink: #f4effd;
+  --dim: #b9afd4;
+  --accent: #e8b64c;
+}
+
+[data-world='drop'] {
+  --night: #0b0a08;
+  --ink: #f7f2e6;
+  --dim: #bdb5a2;
+  --accent: #f2c55c;
+}

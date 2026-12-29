@@ -1,0 +1,98 @@
+import type { Link, Person, Profile, Project } from '../../domain/profile/profile.ts';
+import type { WorldId } from '../../domain/stage/world-id.ts';
+import { html, type Markup } from './markup.ts';
+import { stillFor } from './stills.ts';
+import { terminal } from './terminal.ts';
+
+/** The comments keep Cloudflare from replacing email addresses with a script that decodes them. */
+export function renderPage(profile: Profile): string {
+  return html`<!--email_off--><a class="skip-link" href="#main">Skip to content</a>
+    ${header(profile)}
+    <main id="main" tabindex="-1">
+      ${card(profile)} ${profile.projects.map(projectWorld)} ${drop(profile)}
+    </main>
+    <p class="status" role="status"></p>
+    <!--/email_off-->`.source;
+}
+
+const header = ({ person, accounts }: Profile) =>
+  html`<header class="masthead">
+    <a class="handle" href="#card">${person.handle}</a>
+    <nav aria-label="Accounts">${accounts.map((account) => link(account, handleOn(account.href)))}</nav>
+  </header>`;
+
+const world = (id: WorldId, copy: Markup, onStage?: Markup) =>
+  html`<section class="world" id="${id}" data-world="${id}" aria-labelledby="${id}-title">
+    <div class="copy">${copy}</div>
+    <div class="stage">${stillFor(id)}${onStage}</div>
+  </section>`;
+
+const card = ({ person, accounts }: Profile) =>
+  world(
+    'card',
+    html`<h1 id="card-title">${person.name}</h1>
+      <p class="role">${roleOf(person)}</p>
+      <p class="place">${person.place}</p>
+      <div class="moves">
+        ${accounts.filter(({ id }) => id === 'email').map(({ href }) => contact(href))}
+        ${action('card', 'Burst the card')}
+      </div>`,
+  );
+
+const roleOf = ({ role, employer, tagline }: Person) => `${role} at ${employer}. ${tagline}`;
+
+const contact = (href: string) =>
+  html`<a class="button" href="${href}" data-loot="account" data-name="${addressOf(href)}">Get in touch</a>`;
+
+const projectWorld = (project: Project) =>
+  world(
+    project.id,
+    html`<h2 id="${project.id}-title">
+        <span class="name">${project.name}</span>
+        <span class="headline">${project.headline}</span>
+      </h2>
+      <p class="body">${project.body}</p>
+      ${project.aside === undefined ? undefined : html`<p class="aside">${project.aside}</p>`}
+      <div class="moves">
+        ${action(project.id, project.action)}
+        ${project.links.map((target) => link(target, itemName(project, target), project.name))}
+      </div>`,
+    project.id === 'claude-plus' ? terminal : undefined,
+  );
+
+const drop = ({ accounts, projects }: Profile) =>
+  world(
+    'drop',
+    html`<div class="heading">
+        <h2 id="drop-title">
+          <span class="name">The drop</span>
+          <span class="headline">Pick something up.</span>
+        </h2>
+        <p class="hint">Hold <kbd>Alt</kbd> to see what everything is called.</p>
+      </div>
+      <ul class="loot">
+        ${accounts.map((account) => item(account.label, account))}
+        ${projects.flatMap(({ name, links }) => links.slice(0, 1).map((target) => item(name, target)))}
+      </ul>`,
+  );
+
+const item = (name: string, { href, kind }: Link) =>
+  html`<li>
+    <a href="${href}" data-loot="${kind}" data-name="${name}"
+      ><span class="item">${name}</span> <span class="address">${addressOf(href)}</span></a
+    >
+  </li>`;
+
+const addressOf = (href: string) => href.replace(/^(mailto:|https:\/\/(www\.)?)/, '');
+
+const handleOn = (href: string) => addressOf(href).split('/').at(-1);
+
+const itemName = ({ name }: Project, { kind }: Link) => (kind === 'source' ? `${name} source` : name);
+
+const link = ({ href, label, kind }: Link, name: string | undefined, owner?: string) =>
+  html`<a href="${href}" data-loot="${kind}" data-name="${name}"
+    >${label}${owner === undefined || kind !== 'source' ? undefined : html`<span class="spoken"> of ${owner}</span>`}</a
+  >`;
+
+const action = (id: WorldId, label: string) =>
+  html`<button class="button" type="button" data-action="${id}">${label}</button>`;

@@ -1,0 +1,51 @@
+@import './main.css';
+
+html {
+  background: #08080c;
+}
+
+.nothing {
+  --accent: var(--site);
+}
+
+.nothing h1 {
+  width: auto;
+}
+
+.nothing .loot {
+  display: flex;
+  margin-top: 2.5rem;
+}
+
+.nothing .loot a {
+  background: #1a1528;
+}
+
+.nothing .loot a:hover {
+  background: var(--accent);
+}
+
+@media (orientation: landscape) and (width < 800px) {
+  .nothing.world {
+    grid-template: 'copy stage' minmax(100svh, auto) / minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .nothing .copy {
+    padding-block: 1rem;
+  }
+}
+
+@media (height < 30rem) {
+  .nothing .name {
+    margin-bottom: 0.75rem;
+  }
+
+  .nothing .body {
+    margin-top: 1rem;
+    line-height: 1.35;
+  }
+
+  .nothing .loot {
+    margin-top: 1rem;
+  }
+}
