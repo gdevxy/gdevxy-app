@@ -114,7 +114,14 @@ test.describe('a 20', () => {
   test('a press on the item throws nothing, and leaving takes it away', async ({ page }) => {
     const said = await openGemumasuta(page, 20);
     await throwButton(page).click();
-    await treasure(page).getByText('The Unwritten Page').click({ timeout: 15_000 });
+    const name = treasure(page).getByText('The Unwritten Page');
+    await expect(name).toBeVisible({ timeout: 15_000 });
+    await treasure(page).evaluate((item) =>
+      Promise.all(item.getAnimations().map(({ finished }) => finished)),
+    );
+    const { x, y, width, height } = (await name.boundingBox())!;
+    // A click on the locator may scroll the page to the next section, which takes the item away.
+    await page.mouse.click(x + width / 2, y + height / 2);
     await page.waitForTimeout(500);
     await expect(treasure(page)).toBeVisible();
     expect(await said()).toHaveLength(1);
