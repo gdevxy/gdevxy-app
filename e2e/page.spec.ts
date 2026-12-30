@@ -95,6 +95,17 @@ for (const [width, height] of [
   });
 }
 
+for (const width of [320, 360, 390, 412]) {
+  test(`the buttons of the card share a line with room to spare at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 });
+    const row = (await page.locator('#card .moves').boundingBox())!;
+    const contact = (await page.locator('#card .moves > :first-child').boundingBox())!;
+    const burst = (await page.locator('#card .moves > :last-child').boundingBox())!;
+    expect(burst.y).toBe(contact.y);
+    expect(row.x + row.width - (burst.x + burst.width)).toBeGreaterThanOrEqual(1);
+  });
+}
+
 test('the accounts can be tapped, by name, at every width', async ({ page }) => {
   for (const width of [320, 412, 820, 1440]) {
     /* oxlint-disable no-await-in-loop -- one page has one size at a time */

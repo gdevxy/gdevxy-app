@@ -44,3 +44,9 @@ html:not([data-swarm='on']) .button[data-action='card'] {
 [data-world='card'] .moves {
   column-gap: 1rem;
 }
+
+@media (width < 380px) {
+  [data-world='card'] .moves {
+    column-gap: 0.75rem;
+  }
+}
