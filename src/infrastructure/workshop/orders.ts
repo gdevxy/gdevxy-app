@@ -21,6 +21,7 @@ const WORKS = Object.keys({
   die: true,
   terminal: true,
   cloth: true,
+  microphone: true,
   ground: true,
 } satisfies Record<keyof Craft, true>) as (keyof Craft)[];
 

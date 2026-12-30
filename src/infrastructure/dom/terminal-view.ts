@@ -21,9 +21,11 @@ export function createTerminalView(section: HTMLElement): TerminalView {
   const form = terminal.querySelector('form')!;
   const input = terminal.querySelector('input')!;
   const submissions = createListeners<(input: string) => void>();
+  const strokes = createListeners<(count: number) => void>();
   const recalls = createListeners<(direction: Recall) => void>();
 
   const submit = (text: string) => submissions.each((submitted) => submitted(text));
+  const stroke = (count: number) => strokes.each((struck) => struck(count));
   const append = (line: HTMLElement) => {
     output.append(line);
     output.scrollTop = output.scrollHeight;
@@ -31,8 +33,10 @@ export function createTerminalView(section: HTMLElement): TerminalView {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    stroke(1);
     submit(input.value);
   });
+  input.addEventListener('input', () => stroke(1));
   input.addEventListener('keydown', (event) => {
     const direction = RECALL_KEYS[event.key];
     if (!direction || event.isComposing) return;
@@ -40,7 +44,11 @@ export function createTerminalView(section: HTMLElement): TerminalView {
     recalls.each((recalled) => recalled(direction));
   });
   for (const button of terminal.querySelectorAll<HTMLButtonElement>('[data-command]')) {
-    button.addEventListener('click', () => submit(button.dataset['command']!));
+    const command = button.dataset['command']!;
+    button.addEventListener('click', () => {
+      stroke(command.length);
+      submit(command);
+    });
   }
 
   return {
@@ -74,6 +82,7 @@ export function createTerminalView(section: HTMLElement): TerminalView {
     },
     focusInput: () => input.focus(),
     onSubmit: (handler) => submissions.add(handler),
+    onStrokes: (handler) => strokes.add(handler),
     onRecall: (handler) => recalls.add(handler),
   };
 }

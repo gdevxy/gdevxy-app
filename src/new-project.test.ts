@@ -10,7 +10,7 @@ import { WORLD_IDS } from './domain/stage/world-id.ts';
 const styles = (file: string) => readFileSync(join(import.meta.dirname, 'presentation/styles', file), 'utf8');
 const tokens = styles('tokens.css');
 const layout = styles('layout.css');
-const projects = WORLD_IDS.filter((id) => id !== 'card' && id !== 'drop');
+const projects = WORLD_IDS.filter((id) => id !== 'card' && id !== 'talks' && id !== 'drop');
 const fallen = profile.accounts.length + profile.projects.filter(({ links }) => links.length > 0).length;
 
 const nightOf = (id: string) =>

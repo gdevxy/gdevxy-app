@@ -59,4 +59,31 @@ export const profile: Profile = {
       action: 'Cut the cloth',
     },
   ],
+  contributions: [
+    {
+      kind: 'talk',
+      title: 'Agentic AI at Migros Online: Autonomous Engineering Agents and Conversational Shopping',
+      href: 'https://www.youtube.com/watch?v=ZZveOjzvTm8',
+      minutes: 25,
+      where: 'Agentic Engineering Days Zurich',
+      date: '2026',
+      partner: 'Sven Scheffel',
+    },
+    {
+      kind: 'post',
+      title: '"My in-laws are coming for dinner": teaching ChatGPT to shop at Migros Online',
+      href: 'https://dev.to/migrosonline/my-in-laws-are-coming-for-dinner-teaching-chatgpt-to-shop-at-migros-online-4jp0',
+      minutes: 5,
+      where: 'dev.to',
+      date: 'December 2026',
+    },
+    {
+      kind: 'post',
+      title: 'How to run services locally with no fuss using spring-boot-docker-compose',
+      href: 'https://dev.to/migrosonline/how-to-run-services-locally-with-no-fuss-using-spring-boot-docker-compose-4nhb',
+      minutes: 4,
+      where: 'dev.to',
+      date: 'September 2025',
+    },
+  ],
 };

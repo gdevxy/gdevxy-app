@@ -6,6 +6,7 @@ import { AFTERGLOW_SECONDS, broadcast, type Broadcast } from '../../domain/matte
 import type { NetworkMatter } from '../../domain/matter/network.ts';
 import { seenAt } from '../../domain/stage/perspective.ts';
 import { createCues } from '../cues.ts';
+import type { Sounds } from '../sounds.ts';
 import { createSubscriptions } from '../subscriptions.ts';
 import { swayAt } from './sway.ts';
 import type { WorldFactory } from './world.ts';
@@ -15,7 +16,7 @@ const STILL_GLOW = 0.8;
 const STILL_SECONDS = 2.5;
 
 export const axonia =
-  (network: Network): WorldFactory =>
+  (network: Network, sounds: Pick<Sounds, 'effect'>): WorldFactory =>
   ({ swarm, stage, announcer, random, workshop, reducedMotion, reshape, requestFrame }) => {
     const cues = createCues();
     const subscriptions = createSubscriptions();
@@ -41,6 +42,7 @@ export const axonia =
       if (!matter) return;
       cues.clear();
       const signal = signalFrom(network, person);
+      sounds.effect({ kind: 'signal', seconds: signal.seconds });
       sent = { broadcast: broadcast(matter, signal), seconds: 0 };
       reshape(sent.broadcast.shape);
       if (reducedMotion) {

@@ -35,6 +35,12 @@ test('a drag draws a line, and cuts the cloth on release', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('a click cuts the cloth', async ({ page }) => {
+  await open(page);
+  await page.locator('#dustythready .stage').click();
+  await expect(status(page)).toHaveText(CUT);
+});
+
 test('a drag beside the cloth cuts nothing', async ({ page }) => {
   await open(page);
   await drag(page, [0.3, 0.02], [0.6, 0.02]);

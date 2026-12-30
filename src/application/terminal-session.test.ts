@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import type { Profile } from '../domain/profile/profile.ts';
 import { openTerminal, type TerminalSession } from './terminal-session.ts';
+import type { Effect } from './ports/speaker.ts';
 import { createFakeClipboard, createFakeTerminal, type FakeTerminal } from './testing/fake-terminal.ts';
 
 const profile: Profile = {
@@ -15,6 +16,7 @@ const profile: Profile = {
   },
   accounts: [],
   projects: [],
+  contributions: [],
 };
 const env = {
   profile,
@@ -25,12 +27,14 @@ const env = {
 
 let view: FakeTerminal;
 let session: TerminalSession;
+let played: Effect[];
 let clipboard: ReturnType<typeof createFakeClipboard>;
 
 const open = (isAllowed = true) => {
   view = createFakeTerminal();
   clipboard = createFakeClipboard(isAllowed);
-  session = openTerminal({ view, clipboard, env });
+  played = [];
+  session = openTerminal({ view, clipboard, sounds: { effect: (effect) => played.push(effect) }, env });
 };
 beforeEach(() => open());
 
@@ -112,4 +116,13 @@ describe('install', () => {
     expect(view.selected).toEqual([command]);
     expect(view.lines.at(-1)).toBe('Press Ctrl+C or Cmd+C to copy.');
   });
+});
+
+test('keys are heard as they are struck', () => {
+  view.stroke(1);
+  view.stroke(4);
+  expect(played).toEqual([
+    { kind: 'typing', strokes: 1 },
+    { kind: 'typing', strokes: 4 },
+  ]);
 });

@@ -157,7 +157,7 @@ export async function readWords(page: Page): Promise<Reading[]> {
     const luminance = (r: number, g: number, b: number) =>
       0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
     const words = document.querySelectorAll(
-      'h1, h2 span, .hint, .role, .place, .body, .aside, .moves a:not(.button), .button[data-action="card"]',
+      'h1, h2 span, .hint, .role, .place, .body, .aside, .facts strong, .facts span, .told a, .partner, .moves a:not(.button), .button[data-action="card"]',
     );
     const linesOf = (word: Element) => {
       const texts = [...word.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE);

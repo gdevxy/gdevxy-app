@@ -5,6 +5,7 @@ import { seededRandom } from '../../domain/geometry/random.ts';
 import { AFTERGLOW_SECONDS } from '../../domain/matter/broadcast.ts';
 import type { Shape } from '../../domain/matter/shape.ts';
 import { seenAt } from '../../domain/stage/perspective.ts';
+import type { Effect } from '../ports/speaker.ts';
 import { createFakeStage, type FakeStage } from '../testing/fake-stage.ts';
 import { createFakeSwarm, type FakeSwarm } from '../testing/fake-swarm.ts';
 import { createFakeWorkshop } from '../testing/fake-workshop.ts';
@@ -18,6 +19,7 @@ const REACHED = 'The signal reached all 40 people.';
 let swarm: FakeSwarm;
 let stage: FakeStage;
 let said: string[];
+let played: Effect[];
 let shown: Shape[];
 let frames: number;
 let world: World;
@@ -26,9 +28,10 @@ const open = async (reducedMotion = false) => {
   swarm = createFakeSwarm(COUNT);
   stage = createFakeStage();
   said = [];
+  played = [];
   shown = [];
   frames = 0;
-  world = axonia(network)({
+  world = axonia(network, { effect: (effect) => played.push(effect) })({
     swarm,
     stage,
     announcer: { announce: (text) => said.push(text) },
@@ -54,6 +57,12 @@ describe('axonia', () => {
     run(1);
     expect(brightest()).toBe(0);
     expect(said).toEqual([]);
+  });
+
+  test('the signal is heard for as long as it travels', () => {
+    expect(played).toEqual([]);
+    stage.press(seenAt(network.nodes[0]!));
+    expect(played).toEqual([{ kind: 'signal', seconds: signalFrom(network, 0).seconds }]);
   });
 
   test.each([0, 13, 39])('fires person %i when pressed where they are seen', (person) => {

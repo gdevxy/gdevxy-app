@@ -11,13 +11,24 @@ export interface Account extends Link {
 }
 
 export interface Project {
-  readonly id: Exclude<WorldId, 'card' | 'drop'>;
+  readonly id: Exclude<WorldId, 'card' | 'talks' | 'drop'>;
   readonly name: string;
   readonly headline: string;
   readonly body: string;
   readonly aside?: string;
   readonly links: readonly Link[];
   readonly action: string;
+}
+
+/** Something told to other engineers, on a stage or in writing. */
+export interface Contribution {
+  readonly kind: 'talk' | 'post';
+  readonly title: string;
+  readonly href: string;
+  readonly minutes: number;
+  readonly where: string;
+  readonly date: string;
+  readonly partner?: string;
 }
 
 export interface Person {
@@ -34,4 +45,5 @@ export interface Profile {
   readonly person: Person;
   readonly accounts: readonly Account[];
   readonly projects: readonly Project[];
+  readonly contributions: readonly Contribution[];
 }

@@ -21,6 +21,26 @@ export const THROW_SECONDS = 1.6;
 export const LANDING_SECONDS = 0.62;
 
 const BOUNCE_END = 0.95;
+export interface Knock {
+  /** Counted from the moment the die is thrown. */
+  readonly seconds: number;
+  /** 1 is the hardest. */
+  readonly force: number;
+}
+
+/** When the die meets the table: it lands, bounces, tumbles over a few edges ever slower, and lies down. */
+export const KNOCKS: readonly Knock[] = [
+  { seconds: LANDING_SECONDS, force: 0.8 },
+  { seconds: LANDING_SECONDS + 0.045, force: 0.22 },
+  { seconds: BOUNCE_END, force: 0.5 },
+  { seconds: BOUNCE_END + 0.05, force: 0.24 },
+  { seconds: BOUNCE_END + 0.135, force: 0.33 },
+  { seconds: BOUNCE_END + 0.24, force: 0.2 },
+  { seconds: BOUNCE_END + 0.275, force: 0.1 },
+  { seconds: BOUNCE_END + 0.4, force: 0.13 },
+  { seconds: BOUNCE_END + 0.52, force: 0.06 },
+];
+
 const HOP = 0.36;
 const BOUNCE = 0.08;
 const TOWARDS_VIEWER = 0.5;

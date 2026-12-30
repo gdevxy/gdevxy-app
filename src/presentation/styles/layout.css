@@ -9,10 +9,11 @@ html {
   background: linear-gradient(
       #08080c 0%,
       #08080c 9%,
-      #100615 23%,
-      #081312 41%,
-      #15110f 59%,
-      #0b0719 76%,
+      #100615 21%,
+      #081312 36%,
+      #15110f 50%,
+      #0b0719 64%,
+      #06101a 79%,
       #0b0a08 93%
     )
     #08080c;
@@ -181,6 +182,79 @@ h2 {
 [data-world='dustythready'] .headline {
   font-weight: 250;
   font-stretch: 75%;
+}
+
+[data-world='talks'] .headline {
+  font-weight: 600;
+  font-stretch: 80%;
+}
+
+.told {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 40rem;
+  margin-top: 2.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.told a {
+  display: inline-block;
+  padding-block: 0.25rem;
+  color: var(--ink);
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  line-height: 1.25;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  text-wrap: pretty;
+}
+
+.told a:hover {
+  color: var(--accent);
+}
+
+.told li {
+  position: relative;
+  padding-left: 3.5rem;
+}
+
+.medium {
+  position: absolute;
+  top: 0.2rem;
+  left: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  fill: var(--accent);
+}
+
+/* The icon leads there too. */
+.told a::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3.5rem;
+}
+
+.facts strong {
+  margin-right: 1ch;
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.facts span {
+  display: inline-block;
+  text-wrap: balance;
+}
+
+.facts {
+  color: var(--dim);
+  font: 0.875rem/1.4 var(--pixel);
+}
+
+.partner {
+  margin-top: 0.25rem;
+  color: var(--dim);
 }
 
 [data-world='drop'] .headline {

@@ -45,6 +45,13 @@
   --accent: #e8b64c;
 }
 
+[data-world='talks'] {
+  --night: #06101a;
+  --ink: #eef6fd;
+  --dim: #a5b8ca;
+  --accent: #7ccfff;
+}
+
 [data-world='drop'] {
   --night: #0b0a08;
   --ink: #f7f2e6;

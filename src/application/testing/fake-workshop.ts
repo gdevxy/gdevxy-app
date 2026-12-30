@@ -11,6 +11,7 @@ export function createFakeWorkshop(random: Random): Workshop {
     die: async (...from) => craft.die(...from),
     terminal: async (...from) => craft.terminal(...from),
     cloth: async (...from) => craft.cloth(...from),
+    microphone: async (...from) => craft.microphone(...from),
     ground: async (...from) => craft.ground(...from),
   };
 }

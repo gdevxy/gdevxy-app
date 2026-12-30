@@ -1,4 +1,5 @@
 import type { Speaker } from '../../application/ports/speaker.ts';
+import { playEffect } from './effects.ts';
 import lootDropFile from './loot-drop.mp3';
 
 const HALL_SECONDS = 2;
@@ -100,7 +101,7 @@ function playIn({ audio, near }: Room, recording: AudioBuffer): void {
 }
 
 /**
- * Opens the audio with the first bell, since browsers allow sound only after the visitor has pressed something.
+ * Opens the audio with the first sound, since browsers allow sound only after the visitor has pressed something.
  * The audio rests between sounds. While it is not running, only the latest sound waits for it, and not for long.
  */
 export function createSpeaker(): Speaker {
@@ -137,6 +138,14 @@ export function createSpeaker(): Speaker {
         perform(opened, () => ringIn(opened, frequency));
       } catch {
         // The card bursts in silence.
+      }
+    },
+    play(effect) {
+      try {
+        const opened = (room ??= openRoom());
+        perform(opened, () => playEffect(opened, effect));
+      } catch {
+        // It happens in silence.
       }
     },
     playLootDrop() {

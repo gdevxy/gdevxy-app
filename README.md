@@ -23,6 +23,8 @@ All text and links live in `src/content/profile.ts`.
 
 To add an account, add its id to `Account` in `src/domain/profile/profile.ts` and an entry to `accounts`.
 
+To add a talk or a post, add an entry to `contributions`, in the order of the page.
+
 To add a project:
 
 1. Add its id to `src/domain/stage/world-id.ts`.

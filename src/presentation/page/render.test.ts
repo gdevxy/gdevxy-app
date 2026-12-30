@@ -26,6 +26,25 @@ const profile: Profile = {
     ],
     action: `Play with ${id}`,
   })),
+  contributions: [
+    {
+      kind: 'talk',
+      title: 'A talk',
+      href: 'https://example.com/talk',
+      minutes: 25,
+      where: 'A stage',
+      date: '2026',
+      partner: 'Bo Example',
+    },
+    {
+      kind: 'post',
+      title: 'A post',
+      href: 'https://example.com/post',
+      minutes: 5,
+      where: 'A blog',
+      date: 'May 2025',
+    },
+  ],
 };
 const page = renderPage(profile);
 const count = (pattern: RegExp) => page.match(pattern)?.length ?? 0;
@@ -51,7 +70,7 @@ test('escapes text and attributes', () => {
 });
 
 test('has one h1, and one h2 per later section', () => {
-  expect([count(/<h1[ >]/g), count(/<h2[ >]/g)]).toEqual([1, 5]);
+  expect([count(/<h1[ >]/g), count(/<h2[ >]/g)]).toEqual([1, 6]);
 });
 
 test('has one section per world, in order', () => {
@@ -85,6 +104,21 @@ test('shows a project with its text, aside and links', () => {
     expect(section).toContain(text);
   expect(section).toMatch(/href="https:\/\/example.com\/axonia"[^>]*data-loot="site"/);
   expect(section).toMatch(/href="https:\/\/example.com\/axonia\/install"[^>]*data-loot="install"/);
+});
+
+test('tells which contribution is watched and which is read, for how long, and with whom', () => {
+  const [talk = '', post = ''] = sectionOf('talks').match(/<li>[\s\S]*?<\/li>/g) ?? [];
+  for (const text of [
+    'Watch, 25 min',
+    'A stage, 2026',
+    'With Bo Example',
+    '<a href="https://example.com/talk">',
+  ])
+    expect(talk).toContain(text);
+  for (const text of ['Read, 5 min', 'A blog, May 2025', '<a href="https://example.com/post">'])
+    expect(post).toContain(text);
+  expect(post).not.toContain('With');
+  for (const item of [talk, post]) expect(item).toMatch(/<svg class="medium"[^>]*aria-hidden="true"/);
 });
 
 test('an account in the masthead has an icon and keeps its name', () => {

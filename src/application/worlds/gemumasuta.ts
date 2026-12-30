@@ -1,4 +1,12 @@
-import { LANDING_SECONDS, poseAt, THROW_SECONDS, type Pose, type Throw } from '../../domain/dice/throw.ts';
+import {
+  KNOCKS,
+  LANDING_SECONDS,
+  poseAt,
+  THROW_SECONDS,
+  type Knock,
+  type Pose,
+  type Throw,
+} from '../../domain/dice/throw.ts';
 import { chain } from '../../domain/geometry/vector-math.ts';
 import { ORIGIN, type Quat, type Vec3 } from '../../domain/geometry/vector.ts';
 import type { Item } from '../../domain/loot/item.ts';
@@ -7,6 +15,7 @@ import { raiseBeam } from '../../domain/matter/light-beam.ts';
 import { LOOSE_GROUP, type Bitmap, type Shape } from '../../domain/matter/shape.ts';
 import { createCues } from '../cues.ts';
 import type { LootView } from '../ports/loot-view.ts';
+import type { Sounds } from '../sounds.ts';
 import { createSubscriptions } from '../subscriptions.ts';
 import { swayAt } from './sway.ts';
 import type { WorldFactory } from './world.ts';
@@ -16,6 +25,9 @@ const SWAY = 0.22;
 
 const UNDER_THE_DIE: Vec3 = [0, -1.2, 0];
 const IMPACT = 0.12;
+
+/** All that is heard of a throw that is not shown. */
+const LYING_DOWN: Knock = { seconds: 0, force: 0.5 };
 
 const MOMENT = 0.25;
 const READING_SECONDS = 3;
@@ -31,6 +43,7 @@ const FLASH_TAIL = 0.35;
 export interface Table {
   /** The drawings of 1 to 20, asked for when the die is made. */
   digits(): Promise<readonly Bitmap[]>;
+  readonly sounds: Pick<Sounds, 'effect'>;
   readonly treasure: Item;
   readonly loot: LootView;
   /** Gives a fair number from 1 to 20. */
@@ -38,7 +51,7 @@ export interface Table {
 }
 
 export const gemumasuta =
-  ({ digits, treasure, loot, rollDie }: Table): WorldFactory =>
+  ({ sounds, digits, treasure, loot, rollDie }: Table): WorldFactory =>
   ({ swarm, stage, announcer, random, workshop, reducedMotion, reshape, requestFrame }) => {
     const cues = createCues();
     const subscriptions = createSubscriptions();
@@ -113,6 +126,7 @@ export const gemumasuta =
       face = rollDie();
       resting = 0;
       if (reducedMotion) {
+        sounds.effect({ kind: 'knocks', knocks: [LYING_DOWN] });
         lieStill();
         reveal();
         requestFrame();
@@ -120,6 +134,7 @@ export const gemumasuta =
       }
       busy = true;
       isUntold = true;
+      sounds.effect({ kind: 'knocks', knocks: KNOCKS });
       const side = random() < 0.5 ? -1 : 1;
       const axis = [0.9, side * (0.35 + 0.4 * random()), side * 0.3] as const;
       rolling = { thrown: { from: rotation, result: face, axis }, seconds: 0 };

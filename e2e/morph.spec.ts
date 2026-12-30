@@ -14,7 +14,7 @@ test('the swarm takes the place of the drawings, and nothing moves on the first 
   const heading = page.getByRole('heading', { level: 1 });
   await page.evaluate(() => document.fonts.ready);
   const before = await heading.boundingBox();
-  await expect(page.locator('.still:visible')).toHaveCount(6);
+  await expect(page.locator('.still:visible')).toHaveCount(WORLD_IDS.length);
   await swarmReady(page);
   await expect(page.locator('.still:visible')).toHaveCount(0);
   expect(await heading.boundingBox()).toEqual(before);
@@ -158,7 +158,7 @@ test('without WebGL2 the drawings stay', async ({ page }) => {
   await engine;
   await page.waitForTimeout(1000);
   await expect(html(page)).not.toHaveAttribute('data-swarm');
-  await expect(page.locator('.still:visible')).toHaveCount(6);
+  await expect(page.locator('.still:visible')).toHaveCount(WORLD_IDS.length);
   expect(errors).toEqual([]);
 });
 
@@ -191,7 +191,7 @@ test('a lost context brings the drawings back', async ({ page }) => {
   });
   await expect(html(page)).not.toHaveAttribute('data-swarm');
   await expect(html(page)).not.toHaveAttribute('data-current-world');
-  await expect(page.locator('.still:visible')).toHaveCount(6);
+  await expect(page.locator('.still:visible')).toHaveCount(WORLD_IDS.length);
   await expect(page.locator('button:visible')).toHaveCount(0);
 });
 

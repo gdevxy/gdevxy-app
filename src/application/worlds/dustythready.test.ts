@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { seededRandom } from '../../domain/geometry/random.ts';
 import type { Shape } from '../../domain/matter/shape.ts';
 import type { Drag } from '../ports/stage-view.ts';
+import type { Effect } from '../ports/speaker.ts';
 import { createFakeStage, type FakeStage } from '../testing/fake-stage.ts';
 import { createFakeSwarm, type FakeSwarm } from '../testing/fake-swarm.ts';
 import { createFakeWorkshop } from '../testing/fake-workshop.ts';
@@ -15,6 +16,7 @@ const beside: Drag = { start: [-0.2, 1.3, 0], end: [0.2, 1.3, 0] };
 let swarm: FakeSwarm;
 let stage: FakeStage;
 let said: string[];
+let played: Effect[];
 let lines: string[];
 let frames: number;
 let shown: Shape;
@@ -24,13 +26,17 @@ const open = async (reducedMotion = false) => {
   swarm = createFakeSwarm(COUNT);
   stage = createFakeStage();
   said = [];
+  played = [];
   lines = [];
   frames = 0;
-  world = dustythready({
-    draw: () => lines.push('draw'),
-    cut: () => lines.push('cut'),
-    clear: () => lines.push('clear'),
-  })({
+  world = dustythready(
+    {
+      draw: () => lines.push('draw'),
+      cut: () => lines.push('cut'),
+      clear: () => lines.push('clear'),
+    },
+    { effect: (effect) => played.push(effect) },
+  )({
     swarm,
     stage,
     announcer: { announce: (text) => said.push(text) },
@@ -92,6 +98,15 @@ describe('dustythready', () => {
     run(2);
     expect(swarm.release).toBeNull();
     expect(swarm.glow.size).toBe(0);
+  });
+
+  test.each([
+    ['on the cloth', [0, 0, 0]],
+    ['beside the cloth', [-1.45, 1.4, 0]],
+  ] as const)('a press %s cuts it, with a sound', (_, point) => {
+    stage.press(point);
+    expect(said).toHaveLength(1);
+    expect(played).toEqual([{ kind: 'cut' }]);
   });
 
   test('a drag beside the cloth cuts nothing', () => {

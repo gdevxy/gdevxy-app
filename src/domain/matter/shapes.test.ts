@@ -5,6 +5,7 @@ import { cardShape } from './card.ts';
 import { clothShape } from './cloth.ts';
 import { dieShape } from './die.ts';
 import { groundShape } from './ground.ts';
+import { microphoneShape } from './microphone.ts';
 import { networkShape } from './network.ts';
 import { LOOSE_GROUP, type Bitmap, type Shape } from './shape.ts';
 import { litCells, showBars, terminalShape, type Pane, type TerminalBars } from './terminal.ts';
@@ -37,6 +38,7 @@ const shapes: [string, (count: number, random: Random) => Shape][] = [
   ['terminal', (count, random) => showBars(terminalShape(count, random, widePane), widePane, halfFull)],
   ['tall terminal', (count, random) => terminalShape(count, random, tallPane)],
   ['cloth', clothShape],
+  ['microphone', microphoneShape],
   ['ground', groundShape],
 ];
 

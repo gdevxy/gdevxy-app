@@ -14,5 +14,7 @@ export interface TerminalView {
   dropOldest(count: number): void;
   focusInput(): void;
   onSubmit(handler: (input: string) => void): void;
+  /** Called with the number of keys that would have been pressed: one while typing, more for a command button. */
+  onStrokes(handler: (count: number) => void): void;
   onRecall(handler: (direction: Recall) => void): void;
 }

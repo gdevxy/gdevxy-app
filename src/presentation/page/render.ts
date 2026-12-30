@@ -1,6 +1,6 @@
-import type { Account, Link, Person, Profile, Project } from '../../domain/profile/profile.ts';
+import type { Account, Contribution, Link, Person, Profile, Project } from '../../domain/profile/profile.ts';
 import { WORLD_IDS, type WorldId } from '../../domain/stage/world-id.ts';
-import { ACCOUNT_ICONS, chevrons, LOGOS } from './icons.ts';
+import { ACCOUNT_ICONS, chevrons, LOGOS, MEDIUM_ICONS } from './icons.ts';
 import { html, type Markup } from './markup.ts';
 import { stillFor } from './stills.ts';
 import { terminal } from './terminal.ts';
@@ -11,7 +11,7 @@ export function renderPage(profile: Profile): string {
     ${header(profile)}
     <main id="main" tabindex="-1">
       ${card(profile)} ${profile.projects.map((project) => projectWorld(project, profile.person))}
-      ${drop(profile)}
+      ${talks(profile)} ${drop(profile)}
     </main>
     <p class="status" role="status"></p>
     <!--/email_off-->`.source;
@@ -75,6 +75,30 @@ const projectWorld = (project: Project, person: Person) =>
       </div>`,
     project.id === 'claude-plus' ? terminal : undefined,
   );
+
+const talks = ({ person, contributions }: Profile) =>
+  world(
+    'talks',
+    person,
+    html`<h2 id="talks-title">
+        <span class="name">Talks and writing</span>
+        <span class="headline">Notes from the day job.</span>
+      </h2>
+      <ul class="told">
+        ${contributions.map(contribution)}
+      </ul>
+      <div class="moves">${action('talks', 'Tap the mic')}</div>`,
+  );
+
+const VERBS: Readonly<Record<Contribution['kind'], string>> = { talk: 'Watch', post: 'Read' };
+
+const contribution = ({ kind, title, href, minutes, where, date, partner }: Contribution) =>
+  html`<li>
+    ${MEDIUM_ICONS[kind]}
+    <p class="facts"><strong>${VERBS[kind]}, ${minutes} min</strong> <span>${where}, ${date}</span></p>
+    <a href="${href}">${title}</a>
+    ${partner === undefined ? undefined : html`<p class="partner">With ${partner}</p>`}
+  </li>`;
 
 const drop = ({ person, accounts, projects }: Profile) =>
   world(

@@ -1,6 +1,6 @@
 # 9. Sound is for those who asked for it
 
-Status: accepted, 2026-12-29
+Status: accepted, 2026-12-29, extended by [ADR 10](0010-what-is-pressed-may-sound.md): every press may now make a sound, not only that of the card
 
 ## Context
 

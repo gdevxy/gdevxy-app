@@ -57,6 +57,7 @@ const view = createTerminalView(sections['claude-plus']);
 const session = openTerminal({
   view,
   clipboard: systemClipboard,
+  sounds,
   env: { profile, stats, roll, now: () => new Date() },
 });
 const terminal = { view, session, stats, scrolled: scrolledShare };

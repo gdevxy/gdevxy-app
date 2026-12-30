@@ -5,11 +5,13 @@ import type { Point } from '../../domain/tailoring/cut.ts';
 import {
   CLOTH_PARTS,
   createMendingCloth,
+  lineAt,
   lineThrough,
   type MendingCloth,
 } from '../../domain/tailoring/mending-cloth.ts';
 import type { CutLine } from '../ports/cut-line.ts';
 import type { Drag } from '../ports/stage-view.ts';
+import type { Sounds } from '../sounds.ts';
 import { createSubscriptions } from '../subscriptions.ts';
 import { swayAt } from './sway.ts';
 import type { WorldFactory } from './world.ts';
@@ -37,7 +39,7 @@ const dragAlong = ([start, end]: readonly [Point, Point]): Drag => ({
 });
 
 export const dustythready =
-  (cutLine: CutLine): WorldFactory =>
+  (cutLine: CutLine, sounds: Pick<Sounds, 'effect'>): WorldFactory =>
   ({ swarm, stage, announcer, random, workshop, reducedMotion, reshape, requestFrame }) => {
     const subscriptions = createSubscriptions();
     let cloth: Shape | null = null;
@@ -53,6 +55,7 @@ export const dustythready =
       lastCut = { age: 0, isFalling: false };
       reshape(mending.look());
       cutLine.cut(line);
+      sounds.effect({ kind: 'cut' });
       announcer.announce('Cut. The cloth falls to dust and weaves itself back.');
       shine();
       requestFrame();
@@ -71,6 +74,13 @@ export const dustythready =
       if (cutAlong(line, seen)) return;
       mending = null;
       cutAlong(line, seen);
+    };
+
+    /** Every press cuts, also one beside the cloth. */
+    const cutAt = (point: Drag['start']) => {
+      if (!cloth) return;
+      const line = dragAlong(lineAt(pointOf(point), random));
+      if (!cutAlong(line, seenFromFront(cloth, rotation))) cutAnywhere();
     };
 
     const shine = () => {
@@ -121,7 +131,11 @@ export const dustythready =
       },
       enter() {
         if (!reducedMotion) swarm.setWave(WAVE);
-        subscriptions.hold(stage.onAction(cutAnywhere), stage.onDrag({ move: cutLine.draw, end: cutByHand }));
+        subscriptions.hold(
+          stage.onAction(cutAnywhere),
+          stage.onPress(cutAt),
+          stage.onDrag({ move: cutLine.draw, end: cutByHand }),
+        );
       },
       leave() {
         subscriptions.end();

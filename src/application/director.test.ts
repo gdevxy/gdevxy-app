@@ -268,8 +268,8 @@ describe('while shapes are still being made', () => {
     await deliver('card');
     await deliver('dustythready');
     await deliver('claude-plus');
-    await deliver('drop');
-    expect(made()).toEqual(['card', 'dustythready', 'claude-plus', 'drop', 'gemumasuta']);
+    await deliver('talks');
+    expect(made()).toEqual(['card', 'dustythready', 'claude-plus', 'talks', 'gemumasuta']);
   });
 
   test('the world on screen stays until the next one is there, and then turns into it gradually', async () => {

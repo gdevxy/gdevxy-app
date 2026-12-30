@@ -108,6 +108,11 @@ export function lineThrough(cloth: Shape, random: Random): [start: Point, end: P
     closest = away;
     anchor = [cloth.positions[particle * 4]!, cloth.positions[particle * 4 + 1]!];
   }
+  return lineAt(anchor, random);
+}
+
+/** A line across the cloth through a point, with a random lean. */
+export function lineAt(anchor: Point, random: Random): [start: Point, end: Point] {
   const lean = (random() - 0.5) * 2 * STEEPEST_LEAN;
   const [across, down] = [Math.sin(lean) * HALF_CUT, Math.cos(lean) * HALF_CUT];
   return [

@@ -1,4 +1,4 @@
-import type { Account, Project } from '../../domain/profile/profile.ts';
+import type { Account, Contribution, Project } from '../../domain/profile/profile.ts';
 import { html, type Markup } from './markup.ts';
 
 const icon = (path: string) =>
@@ -59,6 +59,17 @@ export const LOGOS: Readonly<Partial<Record<Project['id'], Markup>>> = {
       d="M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z"
     />`,
   ),
+};
+
+const medium = (path: string) =>
+  html`<svg class="medium" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill-rule="evenodd" d="${path}" />
+  </svg>`;
+
+/** A screen to watch, or a page to read. */
+export const MEDIUM_ICONS: Readonly<Record<Contribution['kind'], Markup>> = {
+  talk: medium('M2 2h20v2h2v16h-2v2H2v-2H0V4h2ZM2 4v16h20V4ZM9 7h2v1h2v1h2v1h2v4h-2v1h-2v1h-2v1H9Z'),
+  post: medium('M3 0h13v2h2v2h2v2h2v18H3ZM5 2v20h15V8h-6V2ZM8 11h9v2H8ZM8 15h9v2H8ZM8 7h4v2H8Z'),
 };
 
 const CHEVRON = 'v2h2v2h2v2h2v2h2v2h2v-2h2v-2h2v-2h2v-2h2v-2h-4v2h-2v2h-2v2h-2v-2h-2v-2h-2v-2z';

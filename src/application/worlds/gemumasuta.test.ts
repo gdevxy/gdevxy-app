@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { THROW_SECONDS } from '../../domain/dice/throw.ts';
+import { KNOCKS, THROW_SECONDS } from '../../domain/dice/throw.ts';
 import { seededRandom } from '../../domain/geometry/random.ts';
 import type { Item } from '../../domain/loot/item.ts';
 import { restingRotation } from '../../domain/matter/die.ts';
 import type { Shape } from '../../domain/matter/shape.ts';
+import type { Effect } from '../ports/speaker.ts';
 import { createFakeLootView, type FakeLootView } from '../testing/fake-loot-view.ts';
 import { createFakeStage, type FakeStage } from '../testing/fake-stage.ts';
 import { createFakeSwarm, type FakeSwarm } from '../testing/fake-swarm.ts';
@@ -18,6 +19,7 @@ let swarm: FakeSwarm;
 let stage: FakeStage;
 let loot: FakeLootView;
 let said: string[];
+let played: Effect[];
 let shown: Shape[];
 let rolls: number;
 let plain: Shape;
@@ -28,13 +30,20 @@ const open = async (result: number, reducedMotion = false) => {
   stage = createFakeStage();
   loot = createFakeLootView();
   said = [];
+  played = [];
   shown = [];
   rolls = 0;
   const rollDie = () => {
     rolls++;
     return result;
   };
-  world = gemumasuta({ digits: async () => [], rollDie, treasure, loot })({
+  world = gemumasuta({
+    sounds: { effect: (effect) => played.push(effect) },
+    digits: async () => [],
+    rollDie,
+    treasure,
+    loot,
+  })({
     swarm,
     stage,
     announcer: { announce: (text) => said.push(text) },
@@ -51,6 +60,21 @@ const open = async (result: number, reducedMotion = false) => {
 const run = (seconds: number) => {
   for (let i = 0; i < seconds * 60; i++) world.update(1 / 60);
 };
+
+describe('the sound of a throw', () => {
+  test('is every knock on the table, once per throw', async () => {
+    await open(14);
+    stage.press([0, 0, 0]);
+    stage.press([0, 0, 0]);
+    expect(played).toEqual([{ kind: 'knocks', knocks: KNOCKS }]);
+  });
+
+  test('is a single knock at once with reduced motion', async () => {
+    await open(14, true);
+    stage.press([0, 0, 0]);
+    expect(played).toEqual([{ kind: 'knocks', knocks: [{ seconds: 0, force: expect.any(Number) }] }]);
+  });
+});
 
 describe('a throw of 14', () => {
   beforeEach(() => open(14));

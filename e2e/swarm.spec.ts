@@ -53,7 +53,7 @@ test('the drawings stay when no floats can be rendered', async ({ page }) => {
   await engine;
   await page.waitForTimeout(1000);
   await expect(page.locator('html')).not.toHaveAttribute('data-swarm');
-  await expect(page.locator('.still:visible')).toHaveCount(6);
+  await expect(page.locator('.still:visible')).toHaveCount(WORLD_IDS.length);
   expect(errors).toEqual([]);
 });
 

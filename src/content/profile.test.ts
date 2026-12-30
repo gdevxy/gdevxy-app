@@ -1,7 +1,11 @@
 import { expect, test } from 'vitest';
 import { profile } from './profile.ts';
 
-const allLinks = [...profile.accounts, ...profile.projects.flatMap((project) => project.links)];
+const allLinks = [
+  ...profile.accounts,
+  ...profile.projects.flatMap((project) => project.links),
+  ...profile.contributions,
+];
 
 test.each(allLinks)('$href is https or mailto', ({ href }) => {
   expect(href).toMatch(/^(https:\/\/|mailto:)/);

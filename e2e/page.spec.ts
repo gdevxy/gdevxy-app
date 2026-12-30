@@ -1,11 +1,16 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { profile } from '../src/content/profile.ts';
+import { WORLD_IDS } from '../src/domain/stage/world-id.ts';
 
 test.use({ javaScriptEnabled: false });
 test.beforeEach(({ page }) => page.goto('/'));
 
-const links = [...profile.accounts, ...profile.projects.flatMap((project) => project.links)];
+const links = [
+  ...profile.accounts,
+  ...profile.projects.flatMap((project) => project.links),
+  ...profile.contributions,
+];
 
 test('shows who Gabriel is and every link', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Gabriel Dinant' })).toBeVisible();
@@ -167,7 +172,7 @@ for (const width of [320, 412, 820, 1440]) {
 
 test('offers nothing that needs JavaScript, and shows the drawings instead', async ({ page }) => {
   await expect(page.locator('button:visible, input:visible')).toHaveCount(0);
-  await expect(page.locator('.still:visible')).toHaveCount(6);
+  await expect(page.locator('.still:visible')).toHaveCount(WORLD_IDS.length);
 });
 
 test('every world fills the screen', async ({ page }) => {
@@ -176,7 +181,7 @@ test('every world fills the screen', async ({ page }) => {
     .evaluateAll((sections) =>
       sections.map((section) => section.getBoundingClientRect().height / window.innerHeight),
     );
-  expect(heights).toHaveLength(6);
+  expect(heights).toHaveLength(WORLD_IDS.length);
   expect(Math.min(...heights)).toBeGreaterThanOrEqual(0.999);
 });
 

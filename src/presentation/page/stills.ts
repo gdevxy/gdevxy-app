@@ -4,6 +4,7 @@ import type { Markup } from './markup.ts';
 import { cardStill } from './stills/card.ts';
 import { dieStill } from './stills/die.ts';
 import { groundStill } from './stills/ground.ts';
+import { microphoneStill } from './stills/microphone.ts';
 import { networkStill } from './stills/network.ts';
 import { paneStill } from './stills/pane.ts';
 import { ribbonStill } from './stills/ribbon.ts';
@@ -14,6 +15,7 @@ const STILLS: Record<WorldId, (person: Person) => Markup> = {
   gemumasuta: dieStill,
   'claude-plus': paneStill,
   dustythready: ribbonStill,
+  talks: microphoneStill,
   drop: groundStill,
 };
 

@@ -20,6 +20,7 @@ const profile: Profile = {
     { id: 'axonia', name: 'One', headline: '', body: '', links: [], action: '' },
     { id: 'gemumasuta', name: 'Two', headline: '', body: '', links: [], action: '' },
   ],
+  contributions: [],
 };
 const home = 'https://example.org/';
 const dataOf = (head: string) =>

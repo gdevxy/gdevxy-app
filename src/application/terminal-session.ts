@@ -2,6 +2,7 @@ import { runCommand, typedIn, type CommandEnv } from '../domain/terminal/command
 import { createHistory } from '../domain/terminal/history.ts';
 import { createListeners } from './listeners.ts';
 import type { Clipboard } from './ports/clipboard.ts';
+import type { Sounds } from './sounds.ts';
 import type { Unsubscribe } from './ports/unsubscribe.ts';
 import type { TerminalView } from './ports/terminal-view.ts';
 
@@ -15,11 +16,12 @@ export interface TerminalSession {
 export interface TerminalParts {
   readonly view: TerminalView;
   readonly clipboard: Clipboard;
+  readonly sounds: Pick<Sounds, 'effect'>;
   readonly env: CommandEnv;
 }
 
 /** Answers what the visitor types. It outlives the swarm, so that nothing is lost when that is replaced. */
-export function openTerminal({ view, clipboard, env }: TerminalParts): TerminalSession {
+export function openTerminal({ view, clipboard, sounds, env }: TerminalParts): TerminalSession {
   const listeners = createListeners<() => void>();
   const history = createHistory();
   let length = 0;
@@ -65,6 +67,7 @@ export function openTerminal({ view, clipboard, env }: TerminalParts): TerminalS
     answer(typed);
     listeners.each((ran) => ran());
   });
+  view.onStrokes((strokes) => sounds.effect({ kind: 'typing', strokes }));
   view.onRecall((direction) => {
     view.draft = history[direction](view.draft);
   });

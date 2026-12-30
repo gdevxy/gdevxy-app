@@ -4,6 +4,7 @@ import { cardShape } from './card.ts';
 import { clothShape } from './cloth.ts';
 import { dieShape } from './die.ts';
 import { groundShape } from './ground.ts';
+import { microphoneShape } from './microphone.ts';
 import { networkMatter } from './network.ts';
 import type { Bitmap } from './shape.ts';
 import { terminalShape, type Pane } from './terminal.ts';
@@ -15,6 +16,7 @@ export const createCraft = (random: Random) => ({
   die: (count: number, digits: readonly Bitmap[]) => dieShape(count, random, digits),
   terminal: (count: number, pane: Pane) => terminalShape(count, random, pane),
   cloth: (count: number) => clothShape(count, random),
+  microphone: (count: number) => microphoneShape(count, random),
   ground: (count: number) => groundShape(count, random),
 });
 

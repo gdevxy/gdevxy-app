@@ -7,6 +7,7 @@ import { claudePlus, type TerminalSupplies } from './claude-plus.ts';
 import { drop, type DropSupplies } from './drop.ts';
 import { dustythready } from './dustythready.ts';
 import { gemumasuta, type Table } from './gemumasuta.ts';
+import { talks } from './talks.ts';
 import type { Sounds } from '../sounds.ts';
 import type { WorldFactory } from './world.ts';
 
@@ -20,9 +21,10 @@ export interface WorldSupplies extends Table, CardSupplies, DropSupplies {
 
 export const createWorlds = (supplies: WorldSupplies): Record<WorldId, WorldFactory> => ({
   card: card(supplies),
-  axonia: axonia(supplies.network),
+  axonia: axonia(supplies.network, supplies.sounds),
   gemumasuta: gemumasuta(supplies),
   'claude-plus': claudePlus(supplies.terminal),
-  dustythready: dustythready(supplies.cutLine),
+  dustythready: dustythready(supplies.cutLine, supplies.sounds),
+  talks: talks(supplies.sounds),
   drop: drop(supplies),
 });

@@ -27,3 +27,10 @@ test('loot is heard once by a visitor who has rung the bell', () => {
   sounds.lootDrop();
   expect(speaker.drops).toBe(1);
 });
+
+test('an effect is played, and counts as a sound that the visitor made', () => {
+  sounds.effect({ kind: 'cut' });
+  sounds.lootDrop();
+  expect(speaker.played).toEqual([{ kind: 'cut' }]);
+  expect(speaker.drops).toBe(1);
+});

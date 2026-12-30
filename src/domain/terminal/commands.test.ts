@@ -31,6 +31,7 @@ const profile: Profile = {
     project('claude-plus', 'claude-plus'),
     project('dustythready', 'DustyThready'),
   ],
+  contributions: [],
 };
 
 const NOW = '2026-12-29T17:16:09Z';

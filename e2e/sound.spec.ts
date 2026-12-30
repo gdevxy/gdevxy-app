@@ -184,3 +184,36 @@ test('the audio rests after the last sound, and wakes for the next', async ({ pa
   await expect.poll(async () => (await bells()).length).toBe(2);
   expect(await audioState(page)).toBe('running');
 });
+
+const pressed = [
+  ['axonia', 'Fire a neuron'],
+  ['gemumasuta', 'Throw the d20'],
+  ['dustythready', 'Cut the cloth'],
+  ['talks', 'Tap the mic'],
+] as const;
+
+for (const [world, name] of pressed) {
+  test(`"${name}" is heard, and nothing is before it`, async ({ page }) => {
+    const partials = await listen(page).then(
+      () => () => page.evaluate(() => (globalThis as unknown as { partials: unknown[] }).partials.length),
+    );
+    await page.goto(LIGHT_PAGE);
+    await swarmReady(page);
+    await goToWorld(page, world);
+    expect(await partials()).toBe(0);
+    await page.getByRole('button', { name }).click();
+    await expect.poll(partials).toBeGreaterThan(0);
+  });
+}
+
+test('typing in the terminal is heard, key by key', async ({ page }) => {
+  await listen(page);
+  await page.goto(LIGHT_PAGE);
+  await swarmReady(page);
+  await goToWorld(page, 'claude-plus');
+  await page.getByLabel('Type a command').press('r');
+  await expect.poll(async () => (await recordings(page)).length).toBeGreaterThan(0);
+  const afterOne = (await recordings(page)).length;
+  await page.getByLabel('Type a command').press('o');
+  await expect.poll(async () => (await recordings(page)).length).toBe(afterOne * 2);
+});
