@@ -53,7 +53,9 @@ export const profile: Profile = {
       headline: 'Tailoring and Enchanting, woven together.',
       body: 'A World of Warcraft Forever addon that tells you what to craft next, what it disenchants into, and how to turn it into gold.',
       aside: 'Built because I play. WoW, Diablo 2, and whatever keeps me up too late.',
-      links: [{ label: 'Source code', href: 'https://github.com/gdevxy/dustythready', kind: 'source' }],
+      links: [
+        { label: 'CurseForge', href: 'https://www.curseforge.com/wow/addons/dustythready', kind: 'install' },
+      ],
       action: 'Cut the cloth',
     },
   ],

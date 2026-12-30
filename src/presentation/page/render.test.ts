@@ -22,7 +22,7 @@ const profile: Profile = {
     body: `Body of ${id}`,
     links: [
       { label: `Site of ${id}`, href: `https://example.com/${id}`, kind: 'site' },
-      { label: `Code of ${id}`, href: `https://example.com/${id}/code`, kind: 'source' },
+      { label: `Install ${id}`, href: `https://example.com/${id}/install`, kind: 'install' },
     ],
     action: `Play with ${id}`,
   })),
@@ -77,7 +77,7 @@ test('shows a project with its text, aside and links', () => {
   for (const text of ['Name of axonia', 'Headline of axonia', 'Body of axonia', 'Made at night.'])
     expect(section).toContain(text);
   expect(section).toMatch(/href="https:\/\/example.com\/axonia"[^>]*data-loot="site"/);
-  expect(section).toMatch(/href="https:\/\/example.com\/axonia\/code"[^>]*data-loot="source"/);
+  expect(section).toMatch(/href="https:\/\/example.com\/axonia\/install"[^>]*data-loot="install"/);
 });
 
 test('an account in the masthead has an icon and keeps its name', () => {
@@ -90,6 +90,20 @@ test('an account in the masthead has an icon and keeps its name', () => {
 test('the first section shows the way down to the next one', () => {
   expect(sectionOf('card')).toMatch(/<a class="onward" href="#axonia"/);
   expect(count(/class="onward"/g)).toBe(1);
+});
+
+test.each(['axonia', 'gemumasuta', 'dustythready'])(
+  'the first link of %s has a logo, hidden from readers',
+  (id) => {
+    expect(sectionOf(id)).toMatch(
+      /<a href="[^"]+"[^>]*>\s*<svg class="logo"[^>]*aria-hidden="true"[\s\S]*?<\/svg>\s*Site of/,
+    );
+    expect(sectionOf(id).match(/class="logo"/g)).toHaveLength(1);
+  },
+);
+
+test('a project without a logo has a plain link', () => {
+  expect(sectionOf('claude-plus')).not.toContain('class="logo"');
 });
 
 test('a link to an installation says what it installs', () => {
@@ -131,7 +145,7 @@ test('is the same on every build', () => expect(renderPage(profile)).toBe(page))
 test('every link that can be picked up has the name of an item', () => {
   expect(count(/data-loot="/g)).toBe(count(/data-name="/g));
   expect(namesIn(sectionOf('card'))).toEqual(['ada@example.com']);
-  expect(namesIn(sectionOf('axonia'))).toEqual(['Name of axonia', 'Name of axonia source']);
+  expect(namesIn(sectionOf('axonia'))).toEqual(['Name of axonia', 'Name of axonia']);
 });
 
 test('the last section says how to see the names', () => {

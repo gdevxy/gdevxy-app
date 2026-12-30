@@ -194,7 +194,7 @@ test('the ground is wide and deep, and lies below the middle of the stage', () =
   expect(heights.filter((y) => y < 0).length / heights.length).toBeGreaterThan(0.9);
 });
 
-test('the ground has a glint for each thing that drops: gold accounts, purple sites and blue source code', () => {
+test('the ground has a glint for each thing that drops: gold accounts, purple sites and blue installations', () => {
   const { positions, colors } = groundShape(100_000, seededRandom(1));
   const groups = channel(positions, 3);
   const kindOf = (group: number) => {

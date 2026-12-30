@@ -1,6 +1,6 @@
 import type { Account, Link, Person, Profile, Project } from '../../domain/profile/profile.ts';
 import { WORLD_IDS, type WorldId } from '../../domain/stage/world-id.ts';
-import { ACCOUNT_ICONS, chevrons } from './icons.ts';
+import { ACCOUNT_ICONS, chevrons, LOGOS } from './icons.ts';
 import { html, type Markup } from './markup.ts';
 import { stillFor } from './stills.ts';
 import { terminal } from './terminal.ts';
@@ -68,7 +68,7 @@ const projectWorld = (project: Project) =>
       ${project.aside === undefined ? undefined : html`<p class="aside">${project.aside}</p>`}
       <div class="moves">
         ${action(project.id, project.action)}
-        ${project.links.map((target) => link(target, itemName(project, target), project.name))}
+        ${project.links.map((target, index) => link(target, project.name, index === 0 ? LOGOS[project.id] : undefined))}
       </div>`,
     project.id === 'claude-plus' ? terminal : undefined,
   );
@@ -100,20 +100,10 @@ const addressOf = (href: string) => href.replace(/^(mailto:|https:\/\/(www\.)?)/
 
 const handleOn = (href: string) => addressOf(href).split('/').at(-1);
 
-const itemName = ({ name }: Project, { kind }: Link) => (kind === 'source' ? `${name} source` : name);
-
-const spokenOwner: Readonly<Partial<Record<Link['kind'], (owner: string) => string>>> = {
-  source: (owner) => ` of ${owner}`,
-  install: (owner) => `, ${owner}`,
-};
-
-const link = ({ href, label, kind }: Link, name: string, owner: string) =>
-  html`<a href="${href}" data-loot="${kind}" data-name="${name}"
-    >${label}${spoken(spokenOwner[kind]?.(owner))}</a
+const link = ({ href, label, kind }: Link, owner: string, logo?: Markup) =>
+  html`<a href="${href}" data-loot="${kind}" data-name="${owner}"
+    >${logo}${label}${kind === 'install' ? html`<span class="spoken">, ${owner}</span>` : undefined}</a
   >`;
-
-const spoken = (text: string | undefined) =>
-  text === undefined ? undefined : html`<span class="spoken">${text}</span>`;
 
 const action = (id: WorldId, label: string) =>
   html`<button class="button" type="button" data-action="${id}">${label}</button>`;

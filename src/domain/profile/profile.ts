@@ -3,7 +3,7 @@ import type { WorldId } from '../stage/world-id.ts';
 export interface Link {
   readonly label: string;
   readonly href: string;
-  readonly kind: 'account' | 'site' | 'source' | 'install';
+  readonly kind: 'account' | 'site' | 'install';
 }
 
 export interface Account extends Link {

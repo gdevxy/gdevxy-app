@@ -30,11 +30,10 @@ test('claude-plus leads to its installation', () => {
   ]);
 });
 
-test('only DustyThready links to its source code', () => {
-  const sources = profile.projects.flatMap((project) =>
-    project.links.filter((link) => link.kind === 'source').map((link) => [project.id, link.href]),
-  );
-  expect(sources).toEqual([['dustythready', 'https://github.com/gdevxy/dustythready']]);
+test('DustyThready leads to its page on CurseForge', () => {
+  expect(profile.projects.find(({ id }) => id === 'dustythready')?.links).toEqual([
+    { label: 'CurseForge', href: 'https://www.curseforge.com/wow/addons/dustythready', kind: 'install' },
+  ]);
 });
 
 test('time is counted from the minute of birth, in Swiss winter time', () => {

@@ -128,12 +128,21 @@
 }
 
 .moves a:not(.button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   padding-block: 0.6rem;
   color: var(--ink);
   font-size: 1.25rem;
   text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.35em;
+}
+
+.logo {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .moves a:not(.button):hover {
@@ -156,8 +165,8 @@
   --accent: var(--site);
 }
 
-.loot :is([data-loot='source'], [data-loot='install']) {
-  --accent: var(--source);
+.loot [data-loot='install'] {
+  --accent: var(--install);
 }
 
 .item {

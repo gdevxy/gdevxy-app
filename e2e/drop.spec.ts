@@ -84,8 +84,8 @@ test.describe('holding Alt', () => {
       content: '"claude-plus" / ""',
       color: 'rgb(143, 184, 255)',
     });
-    expect(await labelOf(page, '#dustythready [data-loot="source"]')).toEqual({
-      content: '"DustyThready source" / ""',
+    expect(await labelOf(page, '#dustythready [data-loot="install"]')).toEqual({
+      content: '"DustyThready" / ""',
       color: 'rgb(143, 184, 255)',
     });
     await page.keyboard.up('Alt');
