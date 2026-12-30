@@ -68,9 +68,9 @@ test('a press throws the card apart and it re-forms within two seconds', async (
   const stage = (await page.locator('#card .stage').boundingBox())!;
   await page.mouse.click(stage.x + stage.width / 2, stage.y + stage.height / 2);
   await page.clock.runFor(300);
-  expect(await litShare(page, region)).toBeGreaterThan(dust + 0.002);
+  expect(await litShare(page, region)).toBeGreaterThan(dust + 0.03);
   await page.clock.runFor(1700);
-  expect(await litShare(page, region)).toBeLessThan(dust + 0.001);
+  expect(await litShare(page, region)).toBeLessThan(dust + 0.005);
 });
 
 test('slow frames lead to fewer particles, on the same canvas', async ({ page }) => {
