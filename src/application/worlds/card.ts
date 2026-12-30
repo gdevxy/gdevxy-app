@@ -63,7 +63,7 @@ export const card =
     };
 
     const burst = (origin: Vec3) => {
-      announcer.announce('The card bursts and comes back together.');
+      announcer.announce('The card bursts and comes back together.', 'screen-readers');
       ring();
       if (!reducedMotion) {
         swarm.burst(origin, 1);

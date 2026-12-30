@@ -202,6 +202,18 @@ test('the button of the card works from the keyboard and is announced', async ({
   await expect(status(page)).toContainText('The card bursts');
 });
 
+test('a burst is announced without covering it, and later results are shown again', async ({ page }) => {
+  await page.goto(LIGHT_PAGE);
+  await swarmReady(page);
+  await page.getByRole('button', { name: 'Burst the card' }).click();
+  await expect(status(page)).toContainText('The card bursts');
+  await expect(status(page)).toHaveCSS('clip-path', 'inset(50%)');
+  await goToWorld(page, 'axonia');
+  await page.getByRole('button', { name: 'Fire a neuron' }).click();
+  await expect(status(page)).toContainText('The signal reached', { timeout: 15_000 });
+  await expect(status(page)).toHaveCSS('clip-path', 'none');
+});
+
 test('a button pressed while its world is not on screen brings the world first', async ({ page }) => {
   await page.goto(LIGHT_PAGE);
   await swarmReady(page);

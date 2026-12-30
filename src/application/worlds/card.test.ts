@@ -14,7 +14,7 @@ let swarm: FakeSwarm;
 let stage: FakeStage;
 let speaker: FakeSpeaker;
 let clock: number;
-let said: string[];
+let said: [text: string, audience?: string][];
 let frames: number;
 let world: World;
 
@@ -28,7 +28,7 @@ const open = (reducedMotion = false) => {
   world = card({ cardFace, sounds: { bell: speaker.ring }, seconds: () => clock })({
     swarm,
     stage,
-    announcer: { announce: (text) => said.push(text) },
+    announcer: { announce: (text, audience) => said.push([text, audience]) },
     random: () => 0.5,
     workshop: createFakeWorkshop(() => 0.5),
     reducedMotion,
@@ -72,6 +72,11 @@ describe('the card', () => {
     stage.press([0.5, 0.2, 0]);
     expect(swarm.bursts).toEqual([{ origin: [0.5, 0.2, 0], strength: 1 }]);
     expect(said).toHaveLength(1);
+  });
+
+  test('tells of a burst only to those who cannot see it', () => {
+    stage.press([0.5, 0.2, 0]);
+    expect(said).toEqual([['The card bursts and comes back together.', 'screen-readers']]);
   });
 
   test('bursts with its button', () => {
