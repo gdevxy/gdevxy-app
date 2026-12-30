@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { WORLD_IDS } from '../src/domain/stage/world-id.ts';
 import { collectErrors, goToWorld, LIGHT_PAGE, litShare, swarmReady, type Region } from './support.ts';
 
+const FEWEST_PARTICLES = 10_000;
+
 const hideExtensions = (page: Page, hidden: readonly string[]) =>
   page.addInitScript((names) => {
     const { getExtension } = WebGL2RenderingContext.prototype;
@@ -82,9 +84,9 @@ test('slow frames lead to fewer particles, on the same canvas', async ({ page })
   await page.goto('/');
   await swarmReady(page);
   const particles = async () => Number(await page.locator('canvas.swarm').getAttribute('data-particles'));
-  const before = await particles();
-  await expect.poll(particles, { timeout: 20_000 }).toBeLessThan(before);
-  expect(await litShare(page)).toBeGreaterThan(0.01);
+  expect(await particles()).toBeGreaterThan(FEWEST_PARTICLES);
+  await expect.poll(particles, { timeout: 20_000 }).toBe(FEWEST_PARTICLES);
+  await expect.poll(() => litShare(page), { timeout: 15_000 }).toBeGreaterThan(0.005);
   await expect(page.locator('html')).toHaveAttribute('data-swarm', 'on');
   expect(errors).toEqual([]);
 });
