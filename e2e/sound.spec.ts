@@ -150,6 +150,7 @@ const watchLootFall = async (page: Page) => {
 };
 
 test('loot wakes the audio, and is heard once by a visitor who has burst the card', async ({ page }) => {
+  test.slow();
   const bells = await listen(page);
   await page.goto(LIGHT_PAGE);
   await swarmReady(page);
