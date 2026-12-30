@@ -1,3 +1,4 @@
+import { CARD_FACE, FACE_SIZES, linesOnCard, type FaceStyle } from '../../domain/matter/card-face.ts';
 import type { Bitmap } from '../../domain/matter/shape.ts';
 import type { Person } from '../../domain/profile/profile.ts';
 import { nextTask } from '../scheduling.ts';
@@ -10,7 +11,12 @@ const nameFont = (size: number) => `800 ${size}px ${DISPLAY}`;
 const roleFont = (size: number) => `600 ${size}px ${DISPLAY}`;
 const handleFont = (size: number) => `${size}px ${MONO}`;
 
-const CARD = { width: 1020, height: 660, margin: 76 };
+const FACE_FONTS: Readonly<Record<FaceStyle, (size: number) => string>> = {
+  handle: handleFont,
+  name: nameFont,
+  role: roleFont,
+};
+
 const DIGIT = { width: 256, height: 256 };
 const ATTEMPTS = 20;
 const PAUSE_MS = 100;
@@ -54,16 +60,17 @@ async function rasterize(
   return rasterize(size, draw, attempts - 1);
 }
 
-function useLargestFont(
+/** The largest size, up to the usual one, at which every text of a style has room. */
+function fittingFont(
   paper: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number,
+  texts: readonly string[],
+  room: number,
   size: number,
   fontOf: (size: number) => string,
-): void {
+): string {
   paper.font = fontOf(size);
-  const { width } = paper.measureText(text);
-  if (width > maxWidth) paper.font = fontOf(Math.floor((size * maxWidth) / width));
+  const widest = Math.max(...texts.map((text) => paper.measureText(text).width));
+  return widest > room ? fontOf(Math.floor((size * room) / widest)) : fontOf(size);
 }
 
 const loadFonts = (fonts: readonly string[], text: string) =>
@@ -71,32 +78,23 @@ const loadFonts = (fonts: readonly string[], text: string) =>
 
 /** Each font is drawn in a task of its own, since the first use of a font is slow. */
 async function drawCard(paper: CanvasRenderingContext2D, person: Person): Promise<void> {
-  const { width, height, margin } = CARD;
-  const room = width - 2 * margin;
+  const { width, margin } = CARD_FACE;
+  const lines = linesOnCard(person);
   paper.textBaseline = 'alphabetic';
-
-  useLargestFont(paper, person.handle, room, 66, handleFont);
-  paper.fillText(person.handle, margin, margin + 50);
-
-  await nextTask();
-  const words = person.name.split(' ');
-  const lines = words.length > 1 ? [words[0]!, words.slice(1).join(' ')] : words;
-  const longest = lines.reduce((a, b) => (b.length > a.length ? b : a));
-  useLargestFont(paper, longest, room, 190, nameFont);
-  const [first, ...rest] = lines;
-  paper.fillText(first!, margin, 330);
-  for (const line of rest) paper.fillText(line, margin, 490);
-  await nextTask();
-
-  useLargestFont(paper, person.role, room, 68, roleFont);
-  paper.fillText(person.role, margin, height - margin + 6);
-  await nextTask();
+  for (const style of ['handle', 'name', 'role'] as const) {
+    const own = lines.filter((line) => line.style === style);
+    const texts = own.map(({ text }) => text);
+    paper.font = fittingFont(paper, texts, width - 2 * margin, FACE_SIZES[style], FACE_FONTS[style]);
+    for (const { text, baseline } of own) paper.fillText(text, margin, baseline);
+    // oxlint-disable-next-line no-await-in-loop -- the pause between two fonts is the point
+    await nextTask();
+  }
 }
 
 export async function rasterizeCard(person: Person): Promise<Bitmap> {
   await loadFonts([nameFont(100), roleFont(100), handleFont(100)], person.name + person.role + person.handle);
   await nextTask();
-  return rasterize(CARD, (paper) => drawCard(paper, person));
+  return rasterize(CARD_FACE, (paper) => drawCard(paper, person));
 }
 
 const DIGIT_FONT = `800 190px ${DISPLAY}`;

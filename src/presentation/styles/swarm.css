@@ -10,7 +10,7 @@
 
 html[data-swarm='on'] .swarm {
   opacity: 1;
-  transition: opacity 0.7s ease-out;
+  transition: opacity 0.25s ease-out;
 }
 
 .still {
@@ -23,8 +23,8 @@ html[data-swarm='on'] .still {
   visibility: hidden;
   opacity: 0;
   transition:
-    opacity 0.7s 0.35s ease-in,
-    visibility 0s 1.05s;
+    opacity 0.2s 0.2s ease-in,
+    visibility 0s 0.4s;
 }
 
 .stage {

@@ -1,3 +1,4 @@
+import type { Person } from '../../domain/profile/profile.ts';
 import type { WorldId } from '../../domain/stage/world-id.ts';
 import type { Markup } from './markup.ts';
 import { cardStill } from './stills/card.ts';
@@ -7,7 +8,7 @@ import { networkStill } from './stills/network.ts';
 import { paneStill } from './stills/pane.ts';
 import { ribbonStill } from './stills/ribbon.ts';
 
-const STILLS: Record<WorldId, () => Markup> = {
+const STILLS: Record<WorldId, (person: Person) => Markup> = {
   card: cardStill,
   axonia: networkStill,
   gemumasuta: dieStill,
@@ -16,4 +17,4 @@ const STILLS: Record<WorldId, () => Markup> = {
   drop: groundStill,
 };
 
-export const stillFor = (id: WorldId): Markup => STILLS[id]();
+export const stillFor = (id: WorldId, person: Person): Markup => STILLS[id](person);

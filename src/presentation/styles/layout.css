@@ -95,6 +95,25 @@ main:focus {
   stroke-linejoin: round;
 }
 
+.printed-name,
+.printed-role,
+.printed-handle {
+  font-family: var(--display);
+}
+
+.printed-name {
+  font-weight: 800;
+}
+
+.printed-role {
+  font-weight: 600;
+}
+
+.printed-handle {
+  opacity: 0.85;
+  font-family: var(--pixel);
+}
+
 .pixel-type {
   font: 40px var(--pixel);
   white-space: pre;

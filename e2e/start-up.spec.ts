@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { WORLD_IDS } from '../src/domain/stage/world-id.ts';
-import { collectErrors, goToWorld, LIGHT_PAGE, litShare, swarmReady } from './support.ts';
+import { collectErrors, goToWorld, likeness, LIGHT_PAGE, litShare, swarmReady } from './support.ts';
 
 const PARTICLES = 10_000;
 
@@ -154,4 +154,22 @@ test('a jump to a world without a shape keeps the matter on screen, and then arr
   await expect(world).toHaveAttribute('data-current-world', 'drop');
   await expect.poll(() => litShare(page), { timeout: 15_000 }).toBeGreaterThan(0.01);
   expect(errors).toEqual([]);
+});
+
+test('the card looks the same before and after it comes to life', async ({ page, browser }, { project }) => {
+  const quiet = await browser.newContext({ ...project.use, javaScriptEnabled: false });
+  const before = await quiet.newPage();
+  await before.goto('/');
+  await before.evaluate(() => document.fonts.ready);
+  const clip = (await before.locator('#card .stage').boundingBox())!;
+  const drawn = await before.screenshot({ clip, scale: 'css' });
+  await quiet.close();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await swarmReady(page);
+  await expect(page.locator('#card .still')).toHaveCSS('visibility', 'hidden');
+  await expect(page.locator('canvas.swarm')).toHaveCSS('opacity', '1');
+  const live = await page.screenshot({ clip, scale: 'css' });
+  expect(await likeness(page, drawn, live)).toBeGreaterThan(0.7);
 });

@@ -10,7 +10,8 @@ export function renderPage(profile: Profile): string {
   return html`<!--email_off--><a class="skip-link" href="#main">Skip to content</a>
     ${header(profile)}
     <main id="main" tabindex="-1">
-      ${card(profile)} ${profile.projects.map(projectWorld)} ${drop(profile)}
+      ${card(profile)} ${profile.projects.map((project) => projectWorld(project, profile.person))}
+      ${drop(profile)}
     </main>
     <p class="status" role="status"></p>
     <!--/email_off-->`.source;
@@ -27,16 +28,17 @@ const accountLink = ({ id, href, label, kind }: Account) =>
     >${ACCOUNT_ICONS[id]}<span class="label">${label}</span></a
   >`;
 
-const world = (id: WorldId, copy: Markup, onStage?: Markup, below?: Markup) =>
+const world = (id: WorldId, person: Person, copy: Markup, onStage?: Markup, below?: Markup) =>
   html`<section class="world" id="${id}" data-world="${id}" aria-labelledby="${id}-title">
     <div class="copy">${copy}</div>
-    <div class="stage">${stillFor(id)}${onStage}</div>
+    <div class="stage">${stillFor(id, person)}${onStage}</div>
     ${below}
   </section>`;
 
 const card = ({ person, accounts }: Profile) =>
   world(
     'card',
+    person,
     html`<h1 id="card-title">${person.name}</h1>
       <p class="role">${roleOf(person)}</p>
       <p class="place">${person.place}</p>
@@ -57,9 +59,10 @@ const roleOf = ({ role, employer, tagline }: Person) => `${role} at ${employer}.
 const contact = (href: string) =>
   html`<a class="button" href="${href}" data-loot="account" data-name="${addressOf(href)}">Get in touch</a>`;
 
-const projectWorld = (project: Project) =>
+const projectWorld = (project: Project, person: Person) =>
   world(
     project.id,
+    person,
     html`<h2 id="${project.id}-title">
         <span class="name">${project.name}</span>
         <span class="headline">${project.headline}</span>
@@ -73,9 +76,10 @@ const projectWorld = (project: Project) =>
     project.id === 'claude-plus' ? terminal : undefined,
   );
 
-const drop = ({ accounts, projects }: Profile) =>
+const drop = ({ person, accounts, projects }: Profile) =>
   world(
     'drop',
+    person,
     html`<div class="heading">
         <h2 id="drop-title">
           <span class="name">The drop</span>
@@ -89,14 +93,17 @@ const drop = ({ accounts, projects }: Profile) =>
       </ul>`,
   );
 
-const item = (name: string, { href, kind }: Link) =>
+const item = (name: string, target: Link) =>
   html`<li>
-    <a href="${href}" data-loot="${kind}" data-name="${name}"
-      ><span class="item">${name}</span> <span class="address">${addressOf(href)}</span></a
+    <a href="${target.href}" data-loot="${target.kind}" data-name="${name}"
+      ><span class="item">${name}</span> <span class="address">${shownAddressOf(target)}</span></a
     >
   </li>`;
 
 const addressOf = (href: string) => href.replace(/^(mailto:|https:\/\/(www\.)?)/, '');
+
+const shownAddressOf = ({ href, kind }: Link) =>
+  kind === 'install' ? addressOf(new URL(href).origin) : addressOf(href);
 
 const handleOn = (href: string) => addressOf(href).split('/').at(-1);
 

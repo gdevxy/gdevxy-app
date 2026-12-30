@@ -60,6 +60,13 @@ test('has one section per world, in order', () => {
   ]);
 });
 
+test('the first drawing of the card shows what is printed on it, name in two lines', () => {
+  const drawing = sectionOf('card').match(/<svg[^>]*class="still"[\s\S]*?<\/svg>/)?.[0] ?? '';
+  const words = [...drawing.matchAll(/<text[^>]*>([^<]*)</g)].map((match) => match[1]);
+  const { name, handle, role } = profile.person;
+  expect(words).toEqual([handle, ...name.split(' '), role]);
+});
+
 test.each(WORLD_IDS)('%s has a stage with a still, and copy', (id) => {
   expect(sectionOf(id)).toMatch(/class="copy"/);
   expect(sectionOf(id)).toMatch(/class="stage"[^>]*>\s*<svg[^>]*class="still"[^>]*aria-hidden="true"/);
@@ -122,6 +129,15 @@ test('the drop leaves every account and one link per project', () => {
     'mailto:ada@example.com',
     ...profile.projects.map((project) => `https://example.com/${project.id}`),
   ]);
+});
+
+test('the drop names only the site of an installation, whose address is long', () => {
+  const [first, ...others] = profile.projects;
+  const href = 'https://www.example.com/a/long/way/to#install';
+  const installable = { ...first!, links: [{ label: 'Install me', href, kind: 'install' as const }] };
+  const section = renderPage({ ...profile, projects: [installable, ...others] });
+  expect(section).toContain(`<a href="${href}"`);
+  expect(section).toContain('<span class="address">example.com</span>');
 });
 
 test('has one status region, and a terminal with a labelled input, a log and every command', () => {

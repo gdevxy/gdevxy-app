@@ -5,6 +5,16 @@ export function hex(code: string): Color {
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 
+/** As it is written in a style sheet. */
+export const css = (color: Color) =>
+  `#${color
+    .map((part) =>
+      Math.round(Math.min(1, part) * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
+
 export const blend = (a: Color, b: Color, amount: number): Color => [
   a[0] + (b[0] - a[0]) * amount,
   a[1] + (b[1] - a[1]) * amount,

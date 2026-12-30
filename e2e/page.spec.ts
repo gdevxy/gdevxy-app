@@ -106,6 +106,26 @@ for (const width of [320, 360, 390, 412]) {
   });
 }
 
+for (const width of [320, 412, 820, 1100, 1200, 1280, 1366, 1440]) {
+  test(`the links of the last section stay on screen and apart at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const boxes = await page
+      .locator('.loot a')
+      .evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON() as DOMRect));
+    for (const [index, one] of boxes.entries()) {
+      expect(one.right).toBeLessThanOrEqual(width);
+      for (const other of boxes.slice(index + 1)) {
+        const apart =
+          one.right <= other.left ||
+          other.right <= one.left ||
+          one.bottom <= other.top ||
+          other.bottom <= one.top;
+        expect(apart).toBe(true);
+      }
+    }
+  });
+}
+
 test('the accounts can be tapped, by name, at every width', async ({ page }) => {
   for (const width of [320, 412, 820, 1440]) {
     /* oxlint-disable no-await-in-loop -- one page has one size at a time */

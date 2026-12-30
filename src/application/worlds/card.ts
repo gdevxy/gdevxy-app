@@ -1,18 +1,12 @@
 import { turnAround } from '../../domain/geometry/rotation.ts';
 import { chain } from '../../domain/geometry/vector-math.ts';
 import { ORIGIN, type Vec3 } from '../../domain/geometry/vector.ts';
+import { CARD_PLACE, CARD_REST } from '../../domain/matter/card.ts';
 import type { Bitmap } from '../../domain/matter/shape.ts';
 import { pitchAfter } from '../../domain/sound/pitch.ts';
 import type { Sounds } from '../sounds.ts';
 import { createSubscriptions } from '../subscriptions.ts';
 import type { WorldFactory } from './world.ts';
-
-/** The pose of the drawing that the swarm replaces, so that the card seems to wake up. */
-const REST = chain(
-  chain(turnAround([0, 1, 0], -0.42), turnAround([1, 0, 0], 0.2)),
-  turnAround([0, 0, 1], 0.09),
-);
-const PLACE: Vec3 = [-0.08, 0.19, 0];
 
 const FARTHEST_TILT = (12 * Math.PI) / 180;
 const REACH = 1.2;
@@ -53,7 +47,7 @@ export const card =
     const pose = () => {
       const [sideways, upwards] = tilt;
       const turn = turnAround([-upwards, sideways, 0], Math.hypot(sideways, upwards));
-      swarm.setTransform(chain(REST, turn), PLACE);
+      swarm.setTransform(chain(CARD_REST, turn), CARD_PLACE);
     };
 
     const ring = () => {

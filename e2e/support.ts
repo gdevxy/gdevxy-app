@@ -103,6 +103,34 @@ export async function litShare(page: Page, region?: Region): Promise<number> {
   }, picture);
 }
 
+/* oxlint-disable consistent-function-scoping -- the callback runs in the browser and cannot reach outside */
+/** How alike two pictures of the same size are, seen from afar: 1 for the same, about 0 for unrelated ones. */
+export const likeness = (page: Page, one: Buffer, other: Buffer): Promise<number> =>
+  page.evaluate(
+    async (pictures) => {
+      const [a = [], b = []] = await Promise.all(
+        pictures.map(async (base64) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${base64}`;
+          await image.decode();
+          const [width, height] = [Math.round(image.width / 8), Math.round(image.height / 8)];
+          const paper = new OffscreenCanvas(width, height).getContext('2d')!;
+          paper.imageSmoothingQuality = 'high';
+          paper.drawImage(image, 0, 0, width, height);
+          return [...paper.getImageData(0, 0, width, height).data].filter((_, index) => index % 4 < 3);
+        }),
+      );
+      const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+      const [meanA, meanB] = [mean(a), mean(b)];
+      const shared = mean(a.map((value, index) => (value - meanA) * (b[index]! - meanB)));
+      const spread = (values: number[], middle: number) =>
+        Math.sqrt(mean(values.map((value) => (value - middle) ** 2)));
+      return shared / (spread(a, meanA) * spread(b, meanB));
+    },
+    [one, other].map((picture) => picture.toString('base64')),
+  );
+/* oxlint-enable consistent-function-scoping */
+
 const NO_WORDS = `
   main * { color: transparent !important; text-decoration-color: transparent !important; }
   .masthead { visibility: hidden !important; }
