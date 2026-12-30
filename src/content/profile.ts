@@ -19,6 +19,7 @@ export const profile: Profile = {
       kind: 'account',
     },
     { id: 'github', label: 'GitHub', href: 'https://github.com/gdevxy', kind: 'account' },
+    { id: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@gdevxy', kind: 'account' },
   ],
   projects: [
     {

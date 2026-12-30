@@ -31,7 +31,7 @@ test.describe('the links in the last section', () => {
     await page.route('https://axonia.dev/', (route) => route.fulfill({ body: 'arrived' }));
     await open(page);
     await goToWorld(page, 'drop');
-    const axonia = loot(page).nth(3);
+    const axonia = page.locator('#drop .loot a[href="https://axonia.dev"]');
     await expect(axonia).toHaveAttribute('data-landing', '');
     const { x, y, width, height } = (await axonia.boundingBox())!;
     await page.mouse.click(x + width / 2, y + height / 2);
@@ -51,7 +51,7 @@ test.describe('the links in the last section', () => {
     const before = await height();
     await goToWorld(page, 'drop');
     const landed = () => page.evaluate(() => (globalThis as unknown as { landed: string[] }).landed);
-    await expect.poll(landed).toHaveLength(7);
+    await expect.poll(landed).toHaveLength(await loot(page).count());
     expect(await landed()).toEqual(
       await loot(page).evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href)),
     );

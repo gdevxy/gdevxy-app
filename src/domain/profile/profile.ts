@@ -7,7 +7,7 @@ export interface Link {
 }
 
 export interface Account extends Link {
-  readonly id: 'email' | 'linkedin' | 'github';
+  readonly id: 'email' | 'linkedin' | 'github' | 'youtube';
 }
 
 export interface Project {

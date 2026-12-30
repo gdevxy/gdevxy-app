@@ -22,6 +22,8 @@ They run the last build under `wrangler dev`, so run `pnpm build` before `pnpm e
 All text and links live in `src/content/profile.ts`.
 
 To add an account, add its id to `Account` in `src/domain/profile/profile.ts` and an entry to `accounts`.
+Give it an icon in `src/presentation/page/icons.ts`, and a place in the grid and a glint as in step 6 below.
+Then check that the masthead still has room for the messages of the page.
 
 To add a talk or a post, add an entry to `contributions`, in the order of the page.
 

@@ -349,19 +349,26 @@ html:not([data-swarm='on']) button {
   display: none;
 }
 
-@media (width < 1200px) {
+@media (width < 720px) {
   .status {
     top: var(--masthead);
   }
 }
 
-@media (720px <= width < 1200px) {
+@media (width >= 720px) {
   .status {
-    inset: 0.25rem calc(var(--gutter) + 18rem) auto calc(var(--gutter) + 7rem);
+    --accounts: 18rem;
+    inset: 0.25rem calc(var(--gutter) + var(--accounts)) auto calc(var(--gutter) + 7rem);
     max-width: 17.5rem;
     padding: 0.75rem 0;
     font-size: 0.875rem;
     text-align: center;
+  }
+}
+
+@media (width >= 960px) {
+  .status {
+    --accounts: 32.5rem;
   }
 }
 
@@ -380,35 +387,41 @@ html:not([data-swarm='on']) button {
   }
 
   .loot li:nth-child(1) {
-    grid-column-start: 2;
+    grid-column-start: 1;
     translate: 0 1rem;
   }
 
   .loot li:nth-child(2) {
-    grid-column-start: 5;
+    grid-column-start: 4;
     translate: 0 -1.25rem;
   }
 
   .loot li:nth-child(3) {
-    grid-column-start: 9;
+    grid-column: 8 / span 2;
     translate: 0 0.5rem;
   }
 
   .loot li:nth-child(4) {
+    grid-column-start: 10;
+    justify-self: end;
+    translate: 0 -0.75rem;
+  }
+
+  .loot li:nth-child(5) {
     grid-column: 1 / span 2;
     translate: 0 -0.25rem;
   }
 
-  .loot li:nth-child(5) {
+  .loot li:nth-child(6) {
     grid-column-start: 3;
   }
 
-  .loot li:nth-child(6) {
+  .loot li:nth-child(7) {
     grid-column-start: 6;
     translate: 0 1.25rem;
   }
 
-  .loot li:nth-child(7) {
+  .loot li:nth-child(8) {
     grid-column-start: 10;
     translate: 0 0.25rem;
   }

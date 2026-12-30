@@ -146,7 +146,9 @@ const watchLootFall = async (page: Page) => {
     return seen;
   });
   await goToWorld(page, 'drop');
-  await expect.poll(() => landings.evaluate(({ count }) => count)).toBe(7);
+  await expect
+    .poll(() => landings.evaluate(({ count }) => count))
+    .toBe(await page.locator('.loot a').count());
 };
 
 test('loot wakes the audio, and is heard once by a visitor who has burst the card', async ({ page }) => {

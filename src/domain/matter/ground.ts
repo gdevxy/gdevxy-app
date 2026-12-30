@@ -23,8 +23,9 @@ interface Glint {
 
 const GLINTS: readonly Glint[] = [
   { x: -0.98, z: 0.62, color: GOLD },
-  { x: -0.32, z: 0.95, color: GOLD },
-  { x: 0.42, z: 0.7, color: GOLD },
+  { x: -0.4, z: 0.95, color: GOLD },
+  { x: 0.24, z: 0.68, color: GOLD },
+  { x: 0.82, z: 0.9, color: GOLD },
   { x: -0.62, z: -0.1, color: PURPLE },
   { x: 0.2, z: -0.18, color: PURPLE },
   { x: 0.74, z: -0.62, color: BLUE },
@@ -142,7 +143,7 @@ const glints: Painter = (draw, random) => {
   );
 };
 
-/** A floor that runs from the viewer's feet to the horizon. Its glints are groups 1 to 7. */
+/** A floor that runs from the viewer's feet to the horizon. Its glints are groups 1 to 8. */
 export function groundShape(count: number, random: Random): Shape {
   return compose(
     count,

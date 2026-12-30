@@ -7,7 +7,7 @@
   white-space: nowrap;
 }
 
-@media (width < 600px) {
+@media (width < 960px) {
   .masthead .label {
     position: absolute;
     width: 1px;

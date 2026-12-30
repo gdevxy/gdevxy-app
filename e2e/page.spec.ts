@@ -131,6 +131,18 @@ for (const width of [320, 412, 820, 1100, 1200, 1280, 1366, 1440]) {
   });
 }
 
+for (const width of [1100, 1440]) {
+  test(`the accounts lie side by side in the last section at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const boxes = await page
+      .locator('.loot [data-loot="account"]')
+      .evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON() as DOMRect));
+    const lowestTop = Math.max(...boxes.map(({ top }) => top));
+    const highestBottom = Math.min(...boxes.map(({ bottom }) => bottom));
+    expect(lowestTop).toBeLessThan(highestBottom);
+  });
+}
+
 test('the accounts can be tapped, by name, at every width', async ({ page }) => {
   for (const width of [320, 412, 820, 1440]) {
     /* oxlint-disable no-await-in-loop -- one page has one size at a time */
@@ -144,6 +156,23 @@ test('the accounts can be tapped, by name, at every width', async ({ page }) => 
     /* oxlint-enable no-await-in-loop */
   }
 });
+
+for (const width of [320, 600, 720, 820, 900, 1024, 1199, 1200, 1280, 1440]) {
+  test(`what the page says leaves the masthead free at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const status = page.locator('.status');
+    await status.evaluate((line) => {
+      line.textContent = 'Cut. The cloth falls to dust and weaves itself back.';
+    });
+    const said = (await status.boundingBox())!;
+    const accounts = (await page.locator('.masthead nav').boundingBox())!;
+    const handle = (await page.locator('.masthead .handle').boundingBox())!;
+    const isBelow = said.y >= accounts.y + accounts.height;
+    const isBetween = said.x >= handle.x + handle.width && said.x + said.width <= accounts.x;
+    expect(isBelow || isBetween, JSON.stringify({ said, accounts, handle })).toBe(true);
+    expect(said.width).toBeGreaterThanOrEqual(200);
+  });
+}
 
 test('"Get in touch" opens an email', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Get in touch' })).toHaveAttribute(

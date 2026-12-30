@@ -11,11 +11,12 @@ test.each(allLinks)('$href is https or mailto', ({ href }) => {
   expect(href).toMatch(/^(https:\/\/|mailto:)/);
 });
 
-test('the accounts are email, LinkedIn and GitHub', () => {
+test('the accounts are email, LinkedIn, GitHub and YouTube', () => {
   expect(profile.accounts.map((account) => account.href)).toEqual([
     'mailto:gdevxy@gmail.com',
     'https://www.linkedin.com/in/gabriel-dinant',
     'https://github.com/gdevxy',
+    'https://www.youtube.com/@gdevxy',
   ]);
 });
 

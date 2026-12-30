@@ -209,7 +209,8 @@ test('the ground has a glint for each thing that drops: gold accounts, purple si
     if (red > blue) return 'gold';
     return red > green ? 'purple' : 'blue';
   };
-  expect([1, 2, 3, 4, 5, 6, 7].map(kindOf)).toEqual([
+  expect([1, 2, 3, 4, 5, 6, 7, 8].map(kindOf)).toEqual([
+    'gold',
     'gold',
     'gold',
     'gold',

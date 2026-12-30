@@ -33,7 +33,11 @@ test('describes Gabriel as a person with the profiles elsewhere', async ({ page 
     '@type': 'Person',
     name: 'Gabriel Dinant',
     url: HOME,
-    sameAs: ['https://www.linkedin.com/in/gabriel-dinant', 'https://github.com/gdevxy'],
+    sameAs: [
+      'https://www.linkedin.com/in/gabriel-dinant',
+      'https://github.com/gdevxy',
+      'https://www.youtube.com/@gdevxy',
+    ],
   });
 });
 
